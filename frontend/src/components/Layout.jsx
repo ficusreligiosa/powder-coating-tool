@@ -1,55 +1,46 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import {
-  BrandMark,
-  HomeIcon,
-  FlaskIcon,
-  PlusCircleIcon,
-  PackageIcon,
-  SlidersIcon,
-  MenuIcon,
-  CloseIcon,
-} from './Icons'
+import { BrandMark, MenuIcon, CloseIcon } from './Icons'
 
 const menuItems = {
   admin: [
-    { path: '/', label: 'Dashboard', Icon: HomeIcon },
-    { path: '/samples', label: 'Samples', Icon: FlaskIcon },
-    { path: '/samples/add', label: 'Add Sample', Icon: PlusCircleIcon },
-    { path: '/orders', label: 'Orders', Icon: PackageIcon },
-    { path: '/admin', label: 'Admin', Icon: SlidersIcon },
+    { path: '/', label: 'Overview' },
+    { path: '/samples', label: 'Samples' },
+    { path: '/samples/add', label: 'New Request' },
+    { path: '/orders', label: 'Orders' },
+    { path: '/admin', label: 'Admin' },
   ],
   data_entry: [
-    { path: '/', label: 'Dashboard', Icon: HomeIcon },
-    { path: '/samples', label: 'Samples', Icon: FlaskIcon },
-    { path: '/samples/add', label: 'Add Sample', Icon: PlusCircleIcon },
+    { path: '/', label: 'Overview' },
+    { path: '/samples', label: 'Samples' },
+    { path: '/samples/add', label: 'New Request' },
   ],
   calculation: [
-    { path: '/', label: 'Dashboard', Icon: HomeIcon },
-    { path: '/samples', label: 'Samples', Icon: FlaskIcon },
-    { path: '/orders', label: 'Orders', Icon: PackageIcon },
+    { path: '/', label: 'Overview' },
+    { path: '/samples', label: 'Samples' },
+    { path: '/orders', label: 'Orders' },
   ],
   salesperson: [
-    { path: '/', label: 'Dashboard', Icon: HomeIcon },
-    { path: '/samples/add', label: 'New Request', Icon: PlusCircleIcon },
-    { path: '/samples', label: 'My Requests', Icon: FlaskIcon },
+    { path: '/', label: 'Overview' },
+    { path: '/samples/add', label: 'New Request' },
+    { path: '/samples', label: 'My Requests' },
   ],
 }
 
-export default function Layout({ children }) {
+export default function Layout({ children, fullBleed = false }) {
   const navigate = useNavigate()
   const location = useLocation()
   const user = JSON.parse(localStorage.getItem('user') || '{}')
   const items = menuItems[user.role] || menuItems.data_entry
 
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const menuRef = useRef(null)
+  const accountRef = useRef(null)
 
   useEffect(() => {
     const handleOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setMenuOpen(false)
+      if (accountRef.current && !accountRef.current.contains(e.target)) {
+        setAccountOpen(false)
       }
     }
     document.addEventListener('mousedown', handleOutside)
@@ -62,101 +53,92 @@ export default function Layout({ children }) {
     navigate('/login')
   }
 
-  const initial = (user.full_name || user.username || 'U').charAt(0).toUpperCase()
+  const currentItem = items.find((i) => i.path === location.pathname) || items[0]
+  const canAddSample =
+    user.role === 'admin' || user.role === 'data_entry' || user.role === 'salesperson'
   const roleLabel = user.role ? user.role.replace('_', ' ') : 'Member'
 
   return (
-    <div className="min-h-screen bg-white text-ink flex flex-col">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-30 bg-white border-b border-hairline">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-20 flex items-center justify-between gap-4">
-          {/* Left: Brand Wordmark */}
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <BrandMark className="w-8 h-8" />
-            <div className="leading-tight">
-              <span className="block text-[16px] font-semibold tracking-tight text-ink">
-                Surface Paints
-              </span>
-              <span className="hidden sm:block text-[11px] font-medium text-muted">
-                Powder Coating
-              </span>
-            </div>
+    <div className="min-h-screen bg-apple-parchment text-apple-ink flex flex-col">
+      {/* Row 1: Pure Black Global Nav (44px) */}
+      <nav
+        className="bg-black text-white h-[44px] w-full z-40"
+        aria-label="Global navigation"
+      >
+        <div className="max-w-[1024px] mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-[12px] tracking-[-0.12px] text-white/90 hover:text-white transition-colors shrink-0"
+          >
+            <BrandMark className="w-[18px] h-[18px]" />
+            <span className="font-semibold">Surface Paints</span>
           </Link>
 
-          {/* Center: Product-style Navigation Tabs */}
-          <nav className="hidden md:flex items-center gap-7 h-full" aria-label="Primary">
-            {items.map(({ path, label, Icon }) => {
-              const active = location.pathname === path
+          {/* Desktop Global Links */}
+          <div className="hidden md:flex items-center gap-7">
+            {items.map((item) => {
+              const active = location.pathname === item.path
               return (
                 <Link
-                  key={path}
-                  to={path}
-                  className={`relative h-full inline-flex items-center gap-2 text-[15px] transition-colors ${
-                    active
-                      ? 'text-ink font-semibold'
-                      : 'text-muted font-medium hover:text-ink'
+                  key={item.path}
+                  to={item.path}
+                  className={`text-[12px] leading-none tracking-[-0.12px] transition-colors ${
+                    active ? 'text-white' : 'text-white/75 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-[18px] h-[18px]" />
-                  <span>{label}</span>
-                  {active && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-ink" />
-                  )}
+                  {item.label}
                 </Link>
               )
             })}
-          </nav>
+          </div>
 
-          {/* Right: Account Pill + Mobile Drawer Trigger */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="relative" ref={menuRef}>
+          {/* Right Account + Mobile Menu */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="relative" ref={accountRef}>
               <button
                 type="button"
-                onClick={() => setMenuOpen((o) => !o)}
-                className="inline-flex items-center gap-3 bg-white border border-hairline rounded-full py-1.5 pl-3.5 pr-1.5 hover:shadow-float transition-shadow"
-                aria-expanded={menuOpen}
-                aria-label="Account menu"
+                onClick={() => setAccountOpen((o) => !o)}
+                className="text-[12px] leading-none tracking-[-0.12px] text-white/80 hover:text-white transition-colors py-1"
               >
-                <MenuIcon className="w-4 h-4 text-ink" />
-                <span className="w-8 h-8 rounded-full bg-ink text-white text-xs font-semibold flex items-center justify-center">
-                  {initial}
-                </span>
+                {user.full_name?.split(' ')[0] || user.username || 'Account'}
               </button>
 
-              {menuOpen && (
-                <div className="absolute right-0 mt-2.5 w-60 bg-white border border-hairline rounded-card shadow-float py-2 z-40">
-                  <div className="px-4 py-3 border-b border-hairline-soft">
-                    <p className="text-sm font-semibold text-ink truncate">
+              {accountOpen && (
+                <div className="absolute right-0 mt-2.5 w-56 bg-white border border-apple-hairline rounded-lg py-2 z-50 text-apple-ink">
+                  <div className="px-4 py-2.5 border-b border-apple-divider-soft">
+                    <p className="text-[14px] font-semibold text-apple-ink truncate">
                       {user.full_name || user.username}
                     </p>
-                    <p className="text-xs text-muted capitalize mt-0.5">{roleLabel}</p>
+                    <p className="text-[12px] text-apple-ink-48 capitalize mt-0.5">
+                      {roleLabel}
+                    </p>
                   </div>
                   <div className="py-1">
-                    {items.map(({ path, label }) => (
+                    {items.map((item) => (
                       <button
-                        key={path}
+                        key={item.path}
                         type="button"
                         onClick={() => {
-                          navigate(path)
-                          setMenuOpen(false)
+                          navigate(item.path)
+                          setAccountOpen(false)
                         }}
-                        className={`w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-surface-soft ${
-                          location.pathname === path
-                            ? 'font-semibold text-ink'
-                            : 'font-normal text-body'
+                        className={`w-full text-left px-4 py-2 text-[14px] transition-colors hover:bg-apple-parchment ${
+                          location.pathname === item.path
+                            ? 'font-semibold text-apple-ink'
+                            : 'font-normal text-apple-ink-80'
                         }`}
                       >
-                        {label}
+                        {item.label}
                       </button>
                     ))}
                   </div>
-                  <div className="border-t border-hairline-soft pt-1 mt-1">
+                  <div className="border-t border-apple-divider-soft pt-1 mt-1">
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="w-full text-left px-4 py-2.5 text-sm font-medium text-error hover:bg-surface-soft transition-colors"
+                      className="w-full text-left px-4 py-2 text-[14px] text-apple-blue hover:bg-apple-parchment transition-colors"
                     >
-                      Log out
+                      Sign out
                     </button>
                   </div>
                 </div>
@@ -166,44 +148,72 @@ export default function Layout({ children }) {
             <button
               type="button"
               onClick={() => setMobileNavOpen((o) => !o)}
-              className="md:hidden w-10 h-10 rounded-full border border-hairline flex items-center justify-center text-ink hover:bg-surface-soft transition-colors"
-              aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
+              className="md:hidden text-white/85 hover:text-white p-1"
+              aria-label={mobileNavOpen ? 'Close menu' : 'Open menu'}
             >
-              {mobileNavOpen ? <CloseIcon className="w-4 h-4" /> : <MenuIcon className="w-4 h-4" />}
+              {mobileNavOpen ? (
+                <CloseIcon className="w-4 h-4" />
+              ) : (
+                <MenuIcon className="w-4 h-4" />
+              )}
             </button>
           </div>
         </div>
+      </nav>
 
-        {/* Mobile Navigation Sheet */}
-        {mobileNavOpen && (
-          <div className="md:hidden border-t border-hairline-soft bg-white px-4 py-3 space-y-1">
-            {items.map(({ path, label, Icon }) => {
-              const active = location.pathname === path
-              return (
-                <Link
-                  key={path}
-                  to={path}
-                  onClick={() => setMobileNavOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                    active
-                      ? 'bg-surface-soft text-ink font-semibold'
-                      : 'text-muted hover:text-ink hover:bg-surface-soft'
-                  }`}
-                >
-                  <Icon className="w-[18px] h-[18px]" />
-                  <span>{label}</span>
-                </Link>
-              )
-            })}
+      {/* Mobile Dropdown Drawer */}
+      {mobileNavOpen && (
+        <div className="md:hidden bg-black text-white px-4 pb-4 pt-1 border-t border-white/10 space-y-1 z-40">
+          {items.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              onClick={() => setMobileNavOpen(false)}
+              className={`block py-2 text-[14px] ${
+                location.pathname === item.path ? 'text-white font-semibold' : 'text-white/75'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {/* Row 2: Frosted Sub-Nav (52px) */}
+      <div className="sticky top-0 z-30 h-[52px] bg-apple-parchment/80 backdrop-blur-[20px] backdrop-saturate-[180%] border-b border-black/[0.08]">
+        <div className="max-w-[1024px] mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
+          <span className="text-[21px] font-semibold leading-[1.19] tracking-[0.231px] text-apple-ink">
+            {currentItem?.label || 'Powder Coating'}
+          </span>
+
+          <div className="flex items-center gap-4">
+            <Link
+              to="/samples"
+              className="hidden sm:inline text-[12px] tracking-[-0.12px] text-apple-ink-80 hover:text-apple-blue transition-colors"
+            >
+              Browse samples
+            </Link>
+            {canAddSample && location.pathname !== '/samples/add' && (
+              <Link
+                to="/samples/add"
+                className="inline-flex items-center justify-center bg-apple-blue text-white text-[12px] leading-none tracking-[-0.12px] rounded-full px-3.5 py-2 transition-transform active:scale-95"
+              >
+                New Request
+              </Link>
+            )}
           </div>
-        )}
-      </header>
+        </div>
+      </div>
 
       {/* Main Content */}
       <main className="flex-1">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-9">
-          {children}
-        </div>
+        {fullBleed ? (
+          children
+        ) : (
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+            {children}
+          </div>
+        )}
       </main>
     </div>
   )

@@ -225,36 +225,33 @@ export default function Admin() {
     { id: 'import', label: 'Import', Icon: UploadIcon },
   ]
 
-  const primaryBtnCls =
-    'mt-4 h-10 px-5 rounded-lg bg-rausch hover:bg-rausch-active text-white text-sm font-medium disabled:bg-rausch-disabled transition-colors'
-
   return (
     <Layout>
       <div className="max-w-5xl space-y-6">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">
-            Admin
+          <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.374px] text-apple-ink">
+            Admin.
           </h1>
-          <p className="text-sm text-muted mt-1">
-            Manage team accounts, parties, locations, and CSV imports.
+          <p className="text-[17px] tracking-[-0.374px] text-apple-ink-48 mt-1">
+            Manage team accounts, parties, stations, and CSV imports.
           </p>
         </div>
 
         {/* Alerts */}
         {success && (
-          <div className="flex items-center gap-2 px-4 py-3 rounded-lg border border-[#b7e1b9] bg-[#f4fbf4] text-[#008a05] text-sm font-medium">
+          <div className="flex items-center gap-2 px-4 py-3 rounded-sm border border-[#248a3d]/30 bg-[#f2fbf4] text-[#1a7431] text-[14px]">
             <CheckIcon className="w-4 h-4 shrink-0" />
             <span>{success}</span>
           </div>
         )}
         {error && (
-          <div className="px-4 py-3 rounded-lg border border-[#f5c2b8] bg-[#fff5f4] text-error text-sm">
+          <div className="px-4 py-3 rounded-sm border border-[#e00b41]/30 bg-[#fff5f5] text-[#c13515] text-[14px]">
             {error}
           </div>
         )}
 
-        {/* Underline Tabs */}
-        <div className="border-b border-hairline flex gap-6 overflow-x-auto">
+        {/* Configurator-chip Tab Strip */}
+        <div className="flex gap-2.5 overflow-x-auto pb-1">
           {tabs.map(({ id, label, Icon }) => {
             const active = activeTab === id
             return (
@@ -262,13 +259,14 @@ export default function Admin() {
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`relative pb-3.5 inline-flex items-center gap-2 text-sm whitespace-nowrap transition-colors ${
-                  active ? 'text-ink font-semibold' : 'text-muted font-medium hover:text-ink'
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[14px] tracking-[-0.224px] whitespace-nowrap transition-transform active:scale-95 ${
+                  active
+                    ? 'bg-white text-apple-ink font-semibold border-2 border-apple-focus'
+                    : 'bg-white text-apple-ink-80 font-normal border border-apple-hairline hover:border-apple-ink-48'
                 }`}
               >
                 <Icon className="w-4 h-4" />
                 <span>{label}</span>
-                {active && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-ink" />}
               </button>
             )
           })}
@@ -277,30 +275,32 @@ export default function Admin() {
         {/* USERS TAB */}
         {activeTab === 'users' && (
           <div className="space-y-5">
-            <div className="ds-card p-5 sm:p-6">
-              <h3 className="text-base font-semibold text-ink mb-4">Add new user</h3>
+            <div className="apple-utility-card p-6">
+              <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink mb-4">
+                Add new user
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   placeholder="Full Name *"
                   value={newUser.full_name}
                   onChange={(e) => setNewUser((u) => ({ ...u, full_name: e.target.value }))}
                 />
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   placeholder="Username *"
                   value={newUser.username}
                   onChange={(e) => setNewUser((u) => ({ ...u, username: e.target.value }))}
                 />
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   type="password"
                   placeholder="Password *"
                   value={newUser.password}
                   onChange={(e) => setNewUser((u) => ({ ...u, password: e.target.value }))}
                 />
                 <select
-                  className="ds-input"
+                  className="apple-input"
                   value={newUser.role}
                   onChange={(e) => setNewUser((u) => ({ ...u, role: e.target.value }))}
                 >
@@ -311,7 +311,7 @@ export default function Admin() {
                 </select>
                 {newUser.role === 'salesperson' && (
                   <select
-                    className="ds-input"
+                    className="apple-input"
                     value={newUser.salesperson_id}
                     onChange={(e) =>
                       setNewUser((u) => ({ ...u, salesperson_id: e.target.value }))
@@ -326,32 +326,36 @@ export default function Admin() {
                   </select>
                 )}
               </div>
-              <button type="button" onClick={addUser} className={primaryBtnCls}>
+              <button type="button" onClick={addUser} className="apple-btn-primary mt-5">
                 Add user
               </button>
             </div>
 
-            <div className="ds-card overflow-hidden">
-              <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-                <h3 className="text-base font-semibold text-ink">Users</h3>
-                <span className="text-sm text-muted">{users.length}</span>
+            <div className="apple-utility-card overflow-hidden">
+              <div className="px-6 py-4 border-b border-apple-hairline flex items-center justify-between">
+                <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
+                  Users
+                </h3>
+                <span className="text-[14px] text-apple-ink-48">{users.length}</span>
               </div>
               {loading ? (
-                <div className="p-8 text-center text-muted text-sm">Loading...</div>
+                <div className="p-8 text-center text-apple-ink-48 text-[14px]">Loading...</div>
               ) : (
-                <div className="divide-y divide-hairline-soft">
+                <div className="divide-y divide-apple-divider-soft">
                   {users.map((u) => (
-                    <div key={u.id} className="flex items-center justify-between px-5 py-3.5">
+                    <div key={u.id} className="flex items-center justify-between px-6 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-ink text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-apple-ink text-white text-[12px] font-semibold flex items-center justify-center shrink-0">
                           {u.full_name?.charAt(0)}
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-ink">{u.full_name}</p>
-                          <p className="text-xs text-muted">@{u.username}</p>
+                          <p className="text-[14px] font-semibold text-apple-ink">
+                            {u.full_name}
+                          </p>
+                          <p className="text-[12px] text-apple-ink-48">@{u.username}</p>
                         </div>
                       </div>
-                      <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-surface-soft border border-hairline-soft text-ink capitalize">
+                      <span className="text-[12px] px-3 py-1 rounded-full bg-apple-parchment border border-apple-hairline text-apple-ink-80 capitalize">
                         {u.role?.replace('_', ' ')}
                       </span>
                     </div>
@@ -365,23 +369,25 @@ export default function Admin() {
         {/* PARTIES TAB */}
         {activeTab === 'parties' && (
           <div className="space-y-5">
-            <div className="ds-card p-5 sm:p-6">
-              <h3 className="text-base font-semibold text-ink mb-4">Add new party</h3>
+            <div className="apple-utility-card p-6">
+              <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink mb-4">
+                Add new party
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   placeholder="Party Name *"
                   value={newParty.party_name}
                   onChange={(e) => setNewParty((p) => ({ ...p, party_name: e.target.value }))}
                 />
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   placeholder="Phone Number"
                   value={newParty.phone_number}
                   onChange={(e) => setNewParty((p) => ({ ...p, phone_number: e.target.value }))}
                 />
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   placeholder="Sales Person Name"
                   value={newParty.sales_person_name}
                   onChange={(e) =>
@@ -389,33 +395,35 @@ export default function Admin() {
                   }
                 />
               </div>
-              <button type="button" onClick={addParty} className={primaryBtnCls}>
+              <button type="button" onClick={addParty} className="apple-btn-primary mt-5">
                 Add party
               </button>
             </div>
 
-            <div className="ds-card overflow-hidden">
-              <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-                <h3 className="text-base font-semibold text-ink">Parties</h3>
-                <span className="text-sm text-muted">{parties.length}</span>
+            <div className="apple-utility-card overflow-hidden">
+              <div className="px-6 py-4 border-b border-apple-hairline flex items-center justify-between">
+                <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
+                  Parties
+                </h3>
+                <span className="text-[14px] text-apple-ink-48">{parties.length}</span>
               </div>
               {loading ? (
-                <div className="p-8 text-center text-muted text-sm">Loading...</div>
+                <div className="p-8 text-center text-apple-ink-48 text-[14px]">Loading...</div>
               ) : (
-                <div className="divide-y divide-hairline-soft max-h-96 overflow-y-auto">
+                <div className="divide-y divide-apple-divider-soft max-h-96 overflow-y-auto">
                   {parties.slice(0, 100).map((p) => (
-                    <div key={p.id} className="flex items-center justify-between px-5 py-3">
+                    <div key={p.id} className="flex items-center justify-between px-6 py-3">
                       <div>
-                        <p className="text-sm font-medium text-ink">{p.party_name}</p>
-                        <p className="text-xs text-muted font-mono">{p.party_code}</p>
+                        <p className="text-[14px] font-semibold text-apple-ink">{p.party_name}</p>
+                        <p className="text-[12px] text-apple-ink-48 font-mono">{p.party_code}</p>
                       </div>
                       {p.phone_number && (
-                        <span className="text-xs text-muted">{p.phone_number}</span>
+                        <span className="text-[12px] text-apple-ink-48">{p.phone_number}</span>
                       )}
                     </div>
                   ))}
                   {parties.length > 100 && (
-                    <div className="px-5 py-3 text-xs text-muted text-center">
+                    <div className="px-6 py-3 text-[12px] text-apple-ink-48 text-center">
                       Showing first 100 of {parties.length} parties
                     </div>
                   )}
@@ -428,46 +436,50 @@ export default function Admin() {
         {/* SALESPERSONS TAB */}
         {activeTab === 'salespersons' && (
           <div className="space-y-5">
-            <div className="ds-card p-5 sm:p-6">
-              <h3 className="text-base font-semibold text-ink mb-4">Add new salesperson</h3>
+            <div className="apple-utility-card p-6">
+              <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink mb-4">
+                Add new salesperson
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   placeholder="Name *"
                   value={newSP.name}
                   onChange={(e) => setNewSP((s) => ({ ...s, name: e.target.value }))}
                 />
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   placeholder="Phone Number"
                   value={newSP.phone_number}
                   onChange={(e) => setNewSP((s) => ({ ...s, phone_number: e.target.value }))}
                 />
               </div>
-              <button type="button" onClick={addSP} className={primaryBtnCls}>
+              <button type="button" onClick={addSP} className="apple-btn-primary mt-5">
                 Add salesperson
               </button>
             </div>
 
-            <div className="ds-card overflow-hidden">
-              <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-                <h3 className="text-base font-semibold text-ink">Salespersons</h3>
-                <span className="text-sm text-muted">{salespersons.length}</span>
+            <div className="apple-utility-card overflow-hidden">
+              <div className="px-6 py-4 border-b border-apple-hairline flex items-center justify-between">
+                <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
+                  Salespersons
+                </h3>
+                <span className="text-[14px] text-apple-ink-48">{salespersons.length}</span>
               </div>
               {loading ? (
-                <div className="p-8 text-center text-muted text-sm">Loading...</div>
+                <div className="p-8 text-center text-apple-ink-48 text-[14px]">Loading...</div>
               ) : (
-                <div className="divide-y divide-hairline-soft">
+                <div className="divide-y divide-apple-divider-soft">
                   {salespersons.map((s) => (
-                    <div key={s.id} className="flex items-center justify-between px-5 py-3.5">
+                    <div key={s.id} className="flex items-center justify-between px-6 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-surface-strong text-ink text-xs font-semibold flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-full bg-apple-parchment border border-apple-hairline text-apple-ink text-[12px] font-semibold flex items-center justify-center">
                           {s.name?.charAt(0)}
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-ink">{s.name}</p>
+                          <p className="text-[14px] font-semibold text-apple-ink">{s.name}</p>
                           {s.phone_number && (
-                            <p className="text-xs text-muted">{s.phone_number}</p>
+                            <p className="text-[12px] text-apple-ink-48">{s.phone_number}</p>
                           )}
                         </div>
                       </div>
@@ -482,55 +494,59 @@ export default function Admin() {
         {/* CITIES TAB */}
         {activeTab === 'cities' && (
           <div className="space-y-5">
-            <div className="ds-card p-5 sm:p-6">
-              <h3 className="text-base font-semibold text-ink mb-4">Add new city</h3>
+            <div className="apple-utility-card p-6">
+              <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink mb-4">
+                Add new city
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   placeholder="City Name *"
                   value={newCity.name}
                   onChange={(e) => setNewCity((c) => ({ ...c, name: e.target.value }))}
                 />
                 <input
-                  className="ds-input"
+                  className="apple-input"
                   placeholder="State"
                   value={newCity.state}
                   onChange={(e) => setNewCity((c) => ({ ...c, state: e.target.value }))}
                 />
-                <label className="flex items-center gap-2.5 text-sm text-body cursor-pointer pt-1">
+                <label className="flex items-center gap-2.5 text-[14px] text-apple-ink-80 cursor-pointer pt-1">
                   <input
                     type="checkbox"
                     checked={newCity.is_moradabad}
                     onChange={(e) =>
                       setNewCity((c) => ({ ...c, is_moradabad: e.target.checked }))
                     }
-                    className="w-4 h-4 rounded border-border-strong accent-ink"
+                    className="w-4 h-4 rounded-xs border-apple-hairline accent-apple-blue"
                   />
                   Mark as Moradabad region
                 </label>
               </div>
-              <button type="button" onClick={addCity} className={primaryBtnCls}>
+              <button type="button" onClick={addCity} className="apple-btn-primary mt-5">
                 Add city
               </button>
             </div>
 
-            <div className="ds-card overflow-hidden">
-              <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
-                <h3 className="text-base font-semibold text-ink">Cities</h3>
-                <span className="text-sm text-muted">{cities.length}</span>
+            <div className="apple-utility-card overflow-hidden">
+              <div className="px-6 py-4 border-b border-apple-hairline flex items-center justify-between">
+                <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
+                  Cities
+                </h3>
+                <span className="text-[14px] text-apple-ink-48">{cities.length}</span>
               </div>
               {loading ? (
-                <div className="p-8 text-center text-muted text-sm">Loading...</div>
+                <div className="p-8 text-center text-apple-ink-48 text-[14px]">Loading...</div>
               ) : (
-                <div className="divide-y divide-hairline-soft max-h-96 overflow-y-auto">
+                <div className="divide-y divide-apple-divider-soft max-h-96 overflow-y-auto">
                   {cities.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between px-5 py-3">
+                    <div key={c.id} className="flex items-center justify-between px-6 py-3">
                       <div>
-                        <p className="text-sm font-medium text-ink">{c.name}</p>
-                        <p className="text-xs text-muted">{c.state}</p>
+                        <p className="text-[14px] font-semibold text-apple-ink">{c.name}</p>
+                        <p className="text-[12px] text-apple-ink-48">{c.state}</p>
                       </div>
                       {c.is_moradabad && (
-                        <span className="text-xs bg-surface-soft border border-hairline text-ink px-2.5 py-0.5 rounded-full font-medium">
+                        <span className="text-[12px] bg-apple-parchment border border-apple-hairline text-apple-ink px-2.5 py-0.5 rounded-full">
                           Moradabad
                         </span>
                       )}
@@ -547,10 +563,10 @@ export default function Admin() {
           <div className="space-y-5">
             {importResult && (
               <div
-                className={`px-4 py-3 rounded-lg text-sm border ${
+                className={`px-4 py-3 rounded-sm text-[14px] border ${
                   importResult.type === 'success'
-                    ? 'bg-[#f4fbf4] border-[#b7e1b9] text-[#008a05]'
-                    : 'bg-[#fff5f4] border-[#f5c2b8] text-error'
+                    ? 'bg-[#f2fbf4] border-[#248a3d]/30 text-[#1a7431]'
+                    : 'bg-[#fff5f5] border-[#e00b41]/30 text-[#c13515]'
                 }`}
               >
                 {importResult.type === 'success' ? (
@@ -560,7 +576,7 @@ export default function Admin() {
                       Imported: {importResult.success} · Skipped: {importResult.skipped}
                     </p>
                     {importResult.errors?.length > 0 && (
-                      <p className="mt-1 text-xs text-error">
+                      <p className="mt-1 text-[12px]">
                         Errors: {importResult.errors.join(', ')}
                       </p>
                     )}
@@ -572,15 +588,17 @@ export default function Admin() {
             )}
 
             {/* Party Import */}
-            <div className="ds-card p-5 sm:p-6">
+            <div className="apple-utility-card p-6">
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div>
-                  <h3 className="text-base font-semibold text-ink">Import Party Master</h3>
-                  <p className="text-xs text-muted mt-1">
+                  <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
+                    Import Party Master
+                  </h3>
+                  <p className="text-[12px] text-apple-ink-48 mt-1">
                     CSV columns: UNIQUE ID, PARTY NAME, PHONE NUMBER, STATION, SALES PERSON NAME
                   </p>
                 </div>
-                <span className="text-xs bg-surface-soft border border-hairline text-ink px-2.5 py-1 rounded-full font-medium shrink-0">
+                <span className="text-[12px] bg-apple-parchment border border-apple-hairline text-apple-ink-80 px-3 py-1 rounded-full shrink-0">
                   Party Master
                 </span>
               </div>
@@ -589,34 +607,36 @@ export default function Admin() {
                 accept=".csv"
                 onChange={(e) => handleImport('parties', e.target.files[0])}
                 disabled={importing}
-                className="text-sm text-body file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-hairline file:text-sm file:font-medium file:bg-white file:text-ink hover:file:bg-surface-soft file:cursor-pointer"
+                className="text-[14px] text-apple-ink-80 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border file:border-apple-blue file:text-[13px] file:bg-white file:text-apple-blue hover:file:bg-apple-parchment file:cursor-pointer"
               />
-              {importing && <span className="text-xs text-muted ml-3">Importing...</span>}
+              {importing && <span className="text-[12px] text-apple-ink-48 ml-3">Importing...</span>}
             </div>
 
             {/* Sample Import */}
-            <div className="ds-card p-5 sm:p-6">
+            <div className="apple-utility-card p-6">
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div>
-                  <h3 className="text-base font-semibold text-ink">Import Sample History</h3>
-                  <p className="text-xs text-muted mt-1">
+                  <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
+                    Import Sample History
+                  </h3>
+                  <p className="text-[12px] text-apple-ink-48 mt-1">
                     CSV columns: Timestamp, Sales Person Name, Party Name, Station, Order Recieved
                     Date, Product Name 1, Product 1 Qty, Matched With
                   </p>
                 </div>
-                <span className="text-xs bg-surface-soft border border-hairline text-ink px-2.5 py-1 rounded-full font-medium shrink-0">
+                <span className="text-[12px] bg-apple-parchment border border-apple-hairline text-apple-ink-80 px-3 py-1 rounded-full shrink-0">
                   Dev Status
                 </span>
               </div>
 
-              <div className="mb-4 p-4 bg-surface-soft border border-hairline rounded-lg">
-                <label className="text-xs font-semibold text-ink block mb-2">
+              <div className="mb-4 p-4 bg-apple-parchment border border-apple-hairline rounded-sm">
+                <label className="text-[12px] font-semibold text-apple-ink block mb-2">
                   Select sheet owner
                 </label>
                 <select
                   value={importCreatedBy}
                   onChange={(e) => setImportCreatedBy(e.target.value)}
-                  className="ds-input-compact bg-white pr-8"
+                  className="apple-input-compact bg-white pr-8"
                 >
                   <option value="">Select user...</option>
                   <option value="2">Shushil Kumar</option>
@@ -629,40 +649,42 @@ export default function Admin() {
                 accept=".csv"
                 onChange={(e) => handleImport('samples', e.target.files[0])}
                 disabled={importing || !importCreatedBy}
-                className={`text-sm text-body file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-hairline file:text-sm file:font-medium ${
+                className={`text-[14px] text-apple-ink-80 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border file:text-[13px] ${
                   importCreatedBy
-                    ? 'file:bg-white file:text-ink hover:file:bg-surface-soft file:cursor-pointer'
-                    : 'file:bg-surface-soft file:text-muted-soft opacity-60 cursor-not-allowed'
+                    ? 'file:border-apple-blue file:bg-white file:text-apple-blue hover:file:bg-apple-parchment file:cursor-pointer'
+                    : 'file:border-apple-hairline file:bg-apple-parchment file:text-apple-ink-48 opacity-60 cursor-not-allowed'
                 }`}
               />
               {!importCreatedBy && (
-                <span className="text-xs text-muted ml-3">Select sheet owner first</span>
+                <span className="text-[12px] text-apple-ink-48 ml-3">
+                  Select sheet owner first
+                </span>
               )}
-              {importing && <span className="text-xs text-muted ml-3">Importing...</span>}
+              {importing && <span className="text-[12px] text-apple-ink-48 ml-3">Importing...</span>}
             </div>
 
             {/* Tally Import */}
-            <div className="ds-card p-5 sm:p-6">
+            <div className="apple-utility-card p-6">
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div>
-                  <h3 className="text-base font-semibold text-ink">
+                  <h3 className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
                     Import Tally Movement Analysis
                   </h3>
-                  <p className="text-xs text-muted mt-1">
+                  <p className="text-[12px] text-apple-ink-48 mt-1">
                     Party-wise CSV export from Tally to auto-fill order status and quantities
                   </p>
                 </div>
-                <span className="text-xs bg-surface-soft border border-hairline text-ink px-2.5 py-1 rounded-full font-medium shrink-0">
+                <span className="text-[12px] bg-apple-parchment border border-apple-hairline text-apple-ink-80 px-3 py-1 rounded-full shrink-0">
                   Tally Export
                 </span>
               </div>
 
               {tallyResult && (
                 <div
-                  className={`mb-4 px-4 py-3 rounded-lg text-sm border ${
+                  className={`mb-4 px-4 py-3 rounded-sm text-[14px] border ${
                     tallyResult.type === 'success'
-                      ? 'bg-[#f4fbf4] border-[#b7e1b9] text-[#008a05]'
-                      : 'bg-[#fff5f4] border-[#f5c2b8] text-error'
+                      ? 'bg-[#f2fbf4] border-[#248a3d]/30 text-[#1a7431]'
+                      : 'bg-[#fff5f5] border-[#e00b41]/30 text-[#c13515]'
                   }`}
                 >
                   {tallyResult.type === 'success' ? (
@@ -699,17 +721,19 @@ export default function Admin() {
                   type="file"
                   accept=".csv"
                   onChange={(e) => handleTallyImport(e.target.files[0])}
-                  className="text-sm text-body file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-hairline file:text-sm file:font-medium file:bg-white file:text-ink hover:file:bg-surface-soft file:cursor-pointer"
+                  className="text-[14px] text-apple-ink-80 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border file:border-apple-blue file:text-[13px] file:bg-white file:text-apple-blue hover:file:bg-apple-parchment file:cursor-pointer"
                   disabled={importing}
                 />
-                {importing && <span className="text-xs text-muted">Processing...</span>}
+                {importing && <span className="text-[12px] text-apple-ink-48">Processing...</span>}
               </div>
             </div>
 
             {/* Instructions */}
-            <div className="bg-surface-soft rounded-card border border-hairline-soft p-5">
-              <h3 className="text-sm font-semibold text-ink mb-2.5">Import instructions</h3>
-              <ol className="space-y-1.5 text-xs text-muted list-decimal list-inside">
+            <div className="apple-utility-card p-6 bg-apple-pearl">
+              <h3 className="text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-2.5">
+                Import instructions
+              </h3>
+              <ol className="space-y-1.5 text-[14px] tracking-[-0.224px] text-apple-ink-48 list-decimal list-inside">
                 <li>Download CSV from Google Sheets</li>
                 <li>Import Party Master first</li>
                 <li>Then import Sample History</li>

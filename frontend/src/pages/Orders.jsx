@@ -60,23 +60,25 @@ export default function Orders() {
   const renderPartyInline = (partyName, partyCode) => {
     if (user.role === 'data_entry') {
       return (
-        <span className="font-mono bg-surface-soft border border-hairline-soft text-ink px-2.5 py-0.5 rounded-md text-xs font-medium">
+        <span className="font-mono bg-apple-parchment border border-apple-hairline text-apple-ink px-2.5 py-0.5 rounded-xs text-[12px] font-semibold">
           {partyCode || partyName || '—'}
         </span>
       )
     }
     if (user.role === 'salesperson') {
       return (
-        <span className="text-sm font-semibold text-ink">
+        <span className="text-[14px] font-semibold tracking-[-0.224px] text-apple-ink">
           {partyName || '—'}
         </span>
       )
     }
     return (
       <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-semibold text-ink">{partyName || '—'}</span>
+        <span className="text-[14px] font-semibold tracking-[-0.224px] text-apple-ink">
+          {partyName || '—'}
+        </span>
         {partyCode && (
-          <span className="text-xs font-mono text-muted bg-surface-soft border border-hairline-soft px-2 py-0.5 rounded w-fit">
+          <span className="text-[12px] font-mono text-apple-ink-48 bg-apple-parchment border border-apple-hairline px-2 py-0.5 rounded-xs w-fit">
             {partyCode}
           </span>
         )}
@@ -95,7 +97,6 @@ export default function Orders() {
   )
 
   const fetchSamples = useCallback(async () => {
-    setLoading(true)
     const headers = { Authorization: `Bearer ${token}` }
     try {
       let url = `${API}/samples/?duration=${duration}`
@@ -325,10 +326,7 @@ export default function Orders() {
 
   const selectedGroup = selectedGroupIndex !== null ? partyGroups[selectedGroupIndex] : null
 
-  const goPrev = useCallback(
-    () => setSelectedGroupIndex((i) => Math.max(0, i - 1)),
-    []
-  )
+  const goPrev = useCallback(() => setSelectedGroupIndex((i) => Math.max(0, i - 1)), [])
   const goNext = useCallback(
     () => setSelectedGroupIndex((i) => Math.min(partyGroups.length - 1, i + 1)),
     [partyGroups.length]
@@ -374,22 +372,22 @@ export default function Orders() {
       <div className="space-y-6">
         {/* Page Header */}
         <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">
-            Orders
+          <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.374px] text-apple-ink">
+            Orders.
           </h1>
-          <p className="text-sm text-muted mt-1">
-            Track sample conversions and record order quantities by party.
+          <p className="text-[17px] tracking-[-0.374px] text-apple-ink-48 mt-1">
+            Track sample conversions and record order quantities.
           </p>
         </div>
 
         {/* Filters + Summary Bar */}
-        <div className="ds-card p-4 sm:p-5">
+        <div className="apple-utility-card p-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
-              <div>
+              <div className="flex items-center gap-2 bg-white border border-black/[0.08] rounded-full px-4 h-[44px]">
                 <label
                   htmlFor="orders-duration"
-                  className="text-[11px] font-semibold text-muted block mb-1"
+                  className="text-[12px] tracking-[-0.12px] text-apple-ink-48"
                 >
                   Duration
                 </label>
@@ -400,7 +398,7 @@ export default function Orders() {
                     setLoading(true)
                     setDuration(e.target.value)
                   }}
-                  className="ds-input-compact bg-white pr-7"
+                  className="bg-transparent text-[14px] tracking-[-0.224px] text-apple-ink font-semibold focus:outline-none cursor-pointer pr-1"
                 >
                   <option value="1">Last 1 month</option>
                   <option value="3">Last 3 months</option>
@@ -409,10 +407,10 @@ export default function Orders() {
                 </select>
               </div>
 
-              <div>
+              <div className="flex items-center gap-2 bg-white border border-black/[0.08] rounded-full px-4 h-[44px]">
                 <label
                   htmlFor="orders-entryby"
-                  className="text-[11px] font-semibold text-muted block mb-1"
+                  className="text-[12px] tracking-[-0.12px] text-apple-ink-48"
                 >
                   Entry by
                 </label>
@@ -425,7 +423,7 @@ export default function Orders() {
                     setEntryBy(val)
                     if (val !== 'shushil') setLocation('all')
                   }}
-                  className="ds-input-compact bg-white pr-7"
+                  className="bg-transparent text-[14px] tracking-[-0.224px] text-apple-ink font-semibold focus:outline-none cursor-pointer pr-1"
                 >
                   <option value="all">All</option>
                   <option value="shushil">Shushil Kumar</option>
@@ -434,10 +432,10 @@ export default function Orders() {
               </div>
 
               {entryBy === 'shushil' && (
-                <div>
+                <div className="flex items-center gap-2 bg-white border border-black/[0.08] rounded-full px-4 h-[44px]">
                   <label
                     htmlFor="orders-location"
-                    className="text-[11px] font-semibold text-muted block mb-1"
+                    className="text-[12px] tracking-[-0.12px] text-apple-ink-48"
                   >
                     Location
                   </label>
@@ -448,7 +446,7 @@ export default function Orders() {
                       setLoading(true)
                       setLocation(e.target.value)
                     }}
-                    className="ds-input-compact bg-white pr-7"
+                    className="bg-transparent text-[14px] tracking-[-0.224px] text-apple-ink font-semibold focus:outline-none cursor-pointer pr-1"
                   >
                     <option value="all">All locations</option>
                     <option value="mbd">Moradabad</option>
@@ -460,25 +458,29 @@ export default function Orders() {
 
             {!loading && (
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="px-4 py-2 rounded-lg border border-hairline bg-surface-soft text-center min-w-[92px]">
-                  <p className="text-[11px] text-muted font-medium">Samples</p>
-                  <p className="text-lg font-semibold text-ink tabular-nums">{totalSamples}</p>
+                <div className="px-4 py-2 rounded-md border border-apple-hairline bg-apple-parchment text-center min-w-[92px]">
+                  <p className="text-[12px] text-apple-ink-48">Samples</p>
+                  <p className="text-[21px] font-semibold text-apple-ink tabular-nums">
+                    {totalSamples}
+                  </p>
                 </div>
-                <div className="px-4 py-2 rounded-lg border border-hairline bg-surface-soft text-center min-w-[92px]">
-                  <p className="text-[11px] text-muted font-medium">Orders</p>
-                  <p className="text-lg font-semibold text-[#008a05] tabular-nums">{totalOrders}</p>
+                <div className="px-4 py-2 rounded-md border border-apple-hairline bg-apple-parchment text-center min-w-[92px]">
+                  <p className="text-[12px] text-apple-ink-48">Orders</p>
+                  <p className="text-[21px] font-semibold text-apple-blue tabular-nums">
+                    {totalOrders}
+                  </p>
                 </div>
-                <div className="px-4 py-2 rounded-lg border border-hairline bg-surface-soft text-center min-w-[92px]">
-                  <p className="text-[11px] text-muted font-medium">Total qty</p>
-                  <p className="text-lg font-semibold text-ink tabular-nums">
+                <div className="px-4 py-2 rounded-md border border-apple-hairline bg-apple-parchment text-center min-w-[92px]">
+                  <p className="text-[12px] text-apple-ink-48">Total qty</p>
+                  <p className="text-[21px] font-semibold text-apple-ink tabular-nums">
                     {totalQty > 0 ? `${totalQty} kg` : '—'}
                   </p>
                 </div>
-                <div className="px-4 py-2 rounded-lg border border-hairline bg-surface-soft text-center min-w-[92px]">
-                  <p className="text-[11px] text-muted font-medium">Conversion</p>
+                <div className="px-4 py-2 rounded-md border border-apple-hairline bg-apple-parchment text-center min-w-[92px]">
+                  <p className="text-[12px] text-apple-ink-48">Conversion</p>
                   <p
-                    className={`text-lg font-semibold tabular-nums ${
-                      parseFloat(overallConversion) >= 50 ? 'text-[#008a05]' : 'text-error'
+                    className={`text-[21px] font-semibold tabular-nums ${
+                      parseFloat(overallConversion) >= 50 ? 'text-[#1a7431]' : 'text-[#c13515]'
                     }`}
                   >
                     {overallConversion}%
@@ -491,60 +493,62 @@ export default function Orders() {
 
         {/* Main Table */}
         {loading ? (
-          <div className="ds-card flex items-center justify-center py-20">
-            <p className="text-muted text-sm">Loading samples...</p>
+          <div className="apple-utility-card flex items-center justify-center py-20">
+            <p className="text-[14px] text-apple-ink-48">Loading samples...</p>
           </div>
         ) : allRows.length === 0 ? (
-          <div className="ds-card flex flex-col items-center justify-center py-20 px-4 text-center">
-            <div className="w-11 h-11 rounded-full bg-surface-strong text-ink flex items-center justify-center mb-3">
+          <div className="apple-utility-card flex flex-col items-center justify-center py-20 px-4 text-center">
+            <div className="w-11 h-11 rounded-full bg-apple-parchment text-apple-ink flex items-center justify-center mb-3">
               <PackageIcon className="w-5 h-5" />
             </div>
-            <p className="text-sm font-medium text-ink">No samples found</p>
-            <p className="text-sm text-muted mt-1">
+            <p className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
+              No samples found.
+            </p>
+            <p className="text-[14px] tracking-[-0.224px] text-apple-ink-48 mt-1">
               Try changing the duration or entry filters above.
             </p>
           </div>
         ) : (
-          <div className="ds-card overflow-hidden">
+          <div className="apple-utility-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-surface-soft border-b border-hairline">
+                  <tr className="bg-apple-pearl border-b border-apple-hairline">
                     <th className="w-3 px-3 py-3.5" />
-                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                    <th className="text-left px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap">
                       Sales person
                     </th>
-                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                    <th className="text-left px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap">
                       City
                     </th>
-                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                    <th className="text-left px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap">
                       Date
                     </th>
-                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                    <th className="text-left px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap">
                       Product
                     </th>
-                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                    <th className="text-left px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap">
                       Sample qty
                     </th>
-                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                    <th className="text-center px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap">
                       Order?
                     </th>
-                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                    <th className="text-left px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap">
                       Order qty
                     </th>
-                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                    <th className="text-left px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap">
                       Remark
                     </th>
-                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap border-l border-hairline">
+                    <th className="text-center px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap border-l border-apple-hairline">
                       Total qty
                     </th>
-                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap border-l border-hairline-soft">
+                    <th className="text-center px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap border-l border-apple-divider-soft">
                       Est. qty / sample
                     </th>
-                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap border-l border-hairline-soft">
+                    <th className="text-center px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap border-l border-apple-divider-soft">
                       Conversion
                     </th>
-                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                    <th className="text-center px-4 py-3.5 text-[12px] font-semibold tracking-[-0.12px] text-apple-ink-48 whitespace-nowrap">
                       Save
                     </th>
                   </tr>
@@ -552,43 +556,44 @@ export default function Orders() {
                 <tbody>
                   {partyGroups.map((group, gi) => (
                     <Fragment key={group.groupKey}>
-                      {/* Clickable Party Group Header */}
+                      {/* Clickable Party Header */}
                       <tr
                         onClick={() => setSelectedGroupIndex(gi)}
-                        className="bg-surface-soft border-t border-b border-hairline cursor-pointer hover:bg-surface-strong transition-colors group"
+                        className="bg-apple-parchment border-t border-b border-apple-hairline cursor-pointer hover:bg-[#ebebef] transition-colors group"
                       >
                         <td colSpan={13} className="px-4 py-2.5">
                           <div className="flex items-center gap-2.5 flex-wrap">
                             {user.role === 'data_entry' ? (
-                              <span className="font-mono bg-white border border-hairline text-ink px-2.5 py-0.5 rounded-md text-xs font-semibold">
+                              <span className="font-mono bg-white border border-apple-hairline text-apple-ink px-2.5 py-0.5 rounded-xs text-[12px] font-semibold">
                                 {group.partyCode || group.partyName}
                               </span>
                             ) : user.role === 'salesperson' ? (
-                              <span className="text-sm font-semibold text-ink">
+                              <span className="text-[14px] font-semibold tracking-[-0.224px] text-apple-ink">
                                 {group.partyName}
                               </span>
                             ) : (
                               <div className="flex items-center gap-2">
-                                <span className="text-sm font-semibold text-ink">
+                                <span className="text-[14px] font-semibold tracking-[-0.224px] text-apple-ink">
                                   {group.partyName}
                                 </span>
                                 {group.partyCode && (
-                                  <span className="font-mono text-xs bg-white border border-hairline text-muted px-2 py-0.5 rounded-md">
+                                  <span className="font-mono text-[12px] bg-white border border-apple-hairline text-apple-ink-48 px-2 py-0.5 rounded-xs">
                                     {group.partyCode}
                                   </span>
                                 )}
                               </div>
                             )}
-                            <span className="text-xs text-muted">
-                              {group.totalSamples} {group.totalSamples === 1 ? 'sample' : 'samples'}
+                            <span className="text-[12px] text-apple-ink-48">
+                              {group.totalSamples}{' '}
+                              {group.totalSamples === 1 ? 'sample' : 'samples'}
                             </span>
                             {group.hasDirty && (
-                              <span className="text-[11px] font-medium text-[#9a5b00] bg-[#fef8eb] border border-[#f5d896] px-2 py-0.5 rounded-full">
+                              <span className="text-[12px] bg-white border border-apple-focus text-apple-ink px-2.5 py-0.5 rounded-full">
                                 Unsaved
                               </span>
                             )}
-                            <span className="text-xs font-medium text-ink underline opacity-0 group-hover:opacity-100 transition-opacity ml-auto">
-                              Open party view
+                            <span className="text-[12px] text-apple-blue opacity-0 group-hover:opacity-100 transition-opacity ml-auto">
+                              Open party view ›
                             </span>
                           </div>
                         </td>
@@ -605,18 +610,18 @@ export default function Orders() {
                         return (
                           <tr
                             key={row.productId}
-                            className={`border-b border-hairline-soft transition-colors ${
-                              isDirty ? 'bg-[#fef8eb]/50' : 'hover:bg-surface-soft/60'
+                            className={`border-b border-apple-divider-soft transition-colors ${
+                              isDirty ? 'bg-apple-parchment/70' : 'hover:bg-apple-parchment/40'
                             }`}
                           >
-                            <td className="px-3 py-3.5 border-r border-hairline-soft" />
-                            <td className="px-4 py-3.5 text-sm font-medium text-ink whitespace-nowrap">
+                            <td className="px-3 py-3.5 border-r border-apple-divider-soft" />
+                            <td className="px-4 py-3.5 text-[14px] font-semibold tracking-[-0.224px] text-apple-ink whitespace-nowrap">
                               {row.salesPerson || '—'}
                             </td>
-                            <td className="px-4 py-3.5 text-sm text-body whitespace-nowrap">
+                            <td className="px-4 py-3.5 text-[14px] tracking-[-0.224px] text-apple-ink-80 whitespace-nowrap">
                               {row.city || '—'}
                             </td>
-                            <td className="px-4 py-3.5 text-sm text-muted whitespace-nowrap">
+                            <td className="px-4 py-3.5 text-[14px] tracking-[-0.224px] text-apple-ink-48 whitespace-nowrap">
                               {new Date(row.date).toLocaleDateString('en-IN', {
                                 day: '2-digit',
                                 month: 'short',
@@ -624,9 +629,11 @@ export default function Orders() {
                               })}
                             </td>
                             <td className="px-4 py-3.5">
-                              <p className="text-sm font-medium text-ink">{row.productName}</p>
+                              <p className="text-[14px] font-semibold tracking-[-0.224px] text-apple-ink">
+                                {row.productName}
+                              </p>
                               {row.matchedWith && (
-                                <p className="text-xs text-muted mt-0.5 italic">
+                                <p className="text-[12px] text-apple-ink-48 mt-0.5 italic">
                                   {row.matchedWith}
                                 </p>
                               )}
@@ -637,7 +644,7 @@ export default function Orders() {
                                   type="text"
                                   value={row.quantity || ''}
                                   readOnly
-                                  className="w-full px-3 py-1.5 bg-surface-soft border border-hairline-soft rounded-lg text-sm font-medium text-ink outline-none"
+                                  className="w-full px-3 py-1.5 bg-apple-parchment border border-apple-hairline rounded-sm text-[14px] text-apple-ink outline-none"
                                 />
                               </div>
                             </td>
@@ -646,10 +653,10 @@ export default function Orders() {
                                 <button
                                   type="button"
                                   onClick={() => handleEdit(row.productId, 'order_yes_no', true)}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                                  className={`px-3.5 py-1.5 rounded-full text-[12px] transition-transform active:scale-95 ${
                                     edit.order_yes_no === true
-                                      ? 'bg-[#008a05] text-white'
-                                      : 'bg-surface-soft border border-hairline text-muted hover:text-ink'
+                                      ? 'bg-apple-blue text-white font-semibold'
+                                      : 'bg-white border border-apple-hairline text-apple-ink-80 hover:border-apple-ink-48'
                                   }`}
                                 >
                                   Yes
@@ -657,10 +664,10 @@ export default function Orders() {
                                 <button
                                   type="button"
                                   onClick={() => handleEdit(row.productId, 'order_yes_no', false)}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                                  className={`px-3.5 py-1.5 rounded-full text-[12px] transition-transform active:scale-95 ${
                                     edit.order_yes_no === false
-                                      ? 'bg-error text-white'
-                                      : 'bg-surface-soft border border-hairline text-muted hover:text-ink'
+                                      ? 'bg-apple-ink text-white font-semibold'
+                                      : 'bg-white border border-apple-hairline text-apple-ink-80 hover:border-apple-ink-48'
                                   }`}
                                 >
                                   No
@@ -674,19 +681,19 @@ export default function Orders() {
                                     type="text"
                                     value={qtyRaw[row.productId] ?? ''}
                                     onChange={(e) => handleQtyInput(row.productId, e.target.value)}
-                                    className="ds-input-compact w-28 font-medium"
+                                    className="apple-input-compact w-28"
                                     placeholder="e.g. 2x500gm"
                                   />
                                   {qtyRaw[row.productId] &&
                                     parseQuantityToKg(qtyRaw[row.productId]) !== null &&
                                     !/^\d+(\.\d+)?$/.test(String(qtyRaw[row.productId]).trim()) && (
-                                      <p className="text-xs text-muted mt-0.5 font-medium">
+                                      <p className="text-[12px] text-apple-blue mt-0.5">
                                         = {parseQuantityToKg(qtyRaw[row.productId])} kg
                                       </p>
                                     )}
                                 </div>
                               ) : (
-                                <span className="text-sm text-muted-soft">
+                                <span className="text-[14px] text-apple-ink-48">
                                   {edit.order_yes_no === false ? '0 kg' : '—'}
                                 </span>
                               )}
@@ -696,43 +703,43 @@ export default function Orders() {
                                 type="text"
                                 value={edit.notes || ''}
                                 onChange={(e) => handleEdit(row.productId, 'notes', e.target.value)}
-                                className="ds-input-compact w-36 text-xs"
+                                className="apple-input-compact w-36 text-[12px]"
                                 placeholder="Add remark..."
                               />
                             </td>
 
                             {isLast ? (
                               <>
-                                <td className="px-4 py-3.5 text-center border-l border-hairline bg-surface-soft/50">
-                                  <span className="text-sm font-semibold text-ink tabular-nums">
+                                <td className="px-4 py-3.5 text-center border-l border-apple-hairline bg-apple-pearl">
+                                  <span className="text-[14px] font-semibold text-apple-ink tabular-nums">
                                     {group.totalOrderQty > 0 ? `${group.totalOrderQty} kg` : '—'}
                                   </span>
                                 </td>
-                                <td className="px-4 py-3.5 text-center border-l border-hairline-soft bg-surface-soft/50">
-                                  <span className="text-sm font-semibold text-ink tabular-nums">
+                                <td className="px-4 py-3.5 text-center border-l border-apple-divider-soft bg-apple-pearl">
+                                  <span className="text-[14px] font-semibold text-apple-ink tabular-nums">
                                     {group.totalOrderQty > 0
                                       ? `${group.estimatedQtyPerSample} kg`
                                       : '—'}
                                   </span>
                                 </td>
-                                <td className="px-4 py-3.5 text-center border-l border-hairline-soft bg-surface-soft/50">
+                                <td className="px-4 py-3.5 text-center border-l border-apple-divider-soft bg-apple-pearl">
                                   <div className="flex flex-col items-center gap-0.5">
                                     <span
-                                      className={`text-sm font-semibold tabular-nums ${
+                                      className={`text-[14px] font-semibold tabular-nums ${
                                         parseFloat(group.conversionPct) === 100
-                                          ? 'text-[#008a05]'
+                                          ? 'text-[#1a7431]'
                                           : parseFloat(group.conversionPct) >= 50
-                                            ? 'text-[#9a5b00]'
+                                            ? 'text-apple-blue'
                                             : group.rows.some((r) => r.orderYesNo !== null)
-                                              ? 'text-error'
-                                              : 'text-muted-soft'
+                                              ? 'text-[#c13515]'
+                                              : 'text-apple-ink-48'
                                       }`}
                                     >
                                       {group.rows.some((r) => r.orderYesNo !== null)
                                         ? `${group.conversionPct}%`
                                         : '—'}
                                     </span>
-                                    <span className="text-xs text-muted">
+                                    <span className="text-[12px] text-apple-ink-48">
                                       {group.orderedCount}/{group.totalSamples}
                                     </span>
                                   </div>
@@ -740,15 +747,15 @@ export default function Orders() {
                               </>
                             ) : (
                               <>
-                                <td className="border-l border-hairline bg-surface-soft/50" />
-                                <td className="border-l border-hairline-soft bg-surface-soft/50" />
-                                <td className="border-l border-hairline-soft bg-surface-soft/50" />
+                                <td className="border-l border-apple-hairline bg-apple-pearl" />
+                                <td className="border-l border-apple-divider-soft bg-apple-pearl" />
+                                <td className="border-l border-apple-divider-soft bg-apple-pearl" />
                               </>
                             )}
 
                             <td className="px-4 py-3.5 text-center">
                               {isSaved ? (
-                                <span className="inline-flex items-center justify-center text-[#008a05]">
+                                <span className="inline-flex items-center justify-center text-[#1a7431]">
                                   <CheckIcon className="w-4 h-4" />
                                 </span>
                               ) : (
@@ -756,7 +763,7 @@ export default function Orders() {
                                   type="button"
                                   onClick={() => saveOrder(row.productId)}
                                   disabled={isSaving || edit.order_yes_no === null}
-                                  className="px-3.5 py-1.5 rounded-lg bg-rausch hover:bg-rausch-active disabled:bg-rausch-disabled text-white text-xs font-medium transition-colors"
+                                  className="px-4 py-1.5 rounded-full bg-apple-blue text-white text-[12px] transition-transform active:scale-95 disabled:opacity-40 disabled:active:scale-100"
                                 >
                                   {isSaving ? '...' : 'Save'}
                                 </button>
@@ -773,61 +780,61 @@ export default function Orders() {
           </div>
         )}
 
-        {/* Party Detail Modal */}
+        {/* Fullscreen Party Modal */}
         {selectedGroup && modalStats && (
           <div
             className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-2 sm:p-4"
             onClick={(e) => e.target === e.currentTarget && setSelectedGroupIndex(null)}
           >
-            <div className="bg-white w-full max-w-5xl h-[94vh] rounded-modal border border-hairline shadow-float flex flex-col overflow-hidden">
+            <div className="bg-white w-full max-w-5xl h-[94vh] rounded-lg border border-apple-hairline flex flex-col overflow-hidden">
               {/* Modal Header */}
-              <div className="px-5 sm:px-7 py-4 border-b border-hairline bg-white shrink-0">
+              <div className="px-5 sm:px-7 py-4 border-b border-apple-hairline bg-white shrink-0">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       {user.role === 'data_entry' ? (
-                        <h2 className="text-lg sm:text-[20px] font-semibold font-mono text-ink truncate">
+                        <h2 className="text-[21px] font-semibold font-mono text-apple-ink truncate">
                           {selectedGroup.partyCode || selectedGroup.partyName}
                         </h2>
                       ) : user.role === 'salesperson' ? (
-                        <h2 className="text-lg sm:text-[20px] font-semibold text-ink truncate">
+                        <h2 className="text-[21px] font-semibold tracking-[0.231px] text-apple-ink truncate">
                           {selectedGroup.partyName}
                         </h2>
                       ) : (
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-lg sm:text-[20px] font-semibold text-ink truncate">
+                          <h2 className="text-[21px] font-semibold tracking-[0.231px] text-apple-ink truncate">
                             {selectedGroup.partyName}
                           </h2>
                           {selectedGroup.partyCode && (
-                            <span className="font-mono text-xs bg-surface-soft border border-hairline-soft text-muted px-2.5 py-0.5 rounded-md shrink-0">
+                            <span className="font-mono text-[12px] bg-apple-parchment border border-apple-hairline text-apple-ink-48 px-2.5 py-0.5 rounded-xs shrink-0">
                               {selectedGroup.partyCode}
                             </span>
                           )}
                         </div>
                       )}
-                      <span className="text-xs font-medium bg-surface-strong text-ink px-2.5 py-0.5 rounded-full shrink-0">
+                      <span className="text-[12px] bg-apple-parchment text-apple-ink-80 px-2.5 py-0.5 rounded-full shrink-0">
                         {selectedGroupIndex + 1} / {partyGroups.length}
                       </span>
                       {modalStats.hasUnsaved && (
-                        <span className="text-xs font-medium text-[#9a5b00] bg-[#fef8eb] border border-[#f5d896] px-2.5 py-0.5 rounded-full shrink-0">
+                        <span className="text-[12px] border border-apple-focus text-apple-blue px-2.5 py-0.5 rounded-full shrink-0">
                           Unsaved changes
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-4 mt-1.5 flex-wrap text-xs text-muted">
+                    <div className="flex items-center gap-4 mt-1.5 flex-wrap text-[12px] text-apple-ink-48">
                       <span>{selectedGroup.totalSamples} samples</span>
-                      <span className="font-medium text-ink">
+                      <span className="font-semibold text-apple-ink">
                         {modalStats.totalOrderQty > 0
                           ? `${modalStats.totalOrderQty} kg`
                           : 'No orders yet'}
                       </span>
                       <span
-                        className={`font-medium ${
+                        className={`font-semibold ${
                           parseFloat(modalStats.conversionPct) >= 50
-                            ? 'text-[#008a05]'
+                            ? 'text-[#1a7431]'
                             : modalStats.anyDecided
-                              ? 'text-error'
-                              : 'text-muted'
+                              ? 'text-apple-blue'
+                              : 'text-apple-ink-48'
                         }`}
                       >
                         {modalStats.anyDecided ? `${modalStats.conversionPct}% conversion` : 'Pending'}
@@ -835,12 +842,13 @@ export default function Orders() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  {/* Translucent Circular Controls (button-icon-circular) */}
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={goPrev}
                       disabled={selectedGroupIndex === 0}
-                      className="w-8 h-8 rounded-full bg-surface-strong text-ink flex items-center justify-center disabled:opacity-30 hover:bg-hairline-soft transition-colors"
+                      className="w-9 h-9 rounded-full bg-apple-chip-gray/65 text-apple-ink flex items-center justify-center disabled:opacity-30 transition-transform active:scale-95"
                       aria-label="Previous party"
                     >
                       <ChevronLeftIcon className="w-4 h-4" />
@@ -849,7 +857,7 @@ export default function Orders() {
                       type="button"
                       onClick={goNext}
                       disabled={selectedGroupIndex === partyGroups.length - 1}
-                      className="w-8 h-8 rounded-full bg-surface-strong text-ink flex items-center justify-center disabled:opacity-30 hover:bg-hairline-soft transition-colors"
+                      className="w-9 h-9 rounded-full bg-apple-chip-gray/65 text-apple-ink flex items-center justify-center disabled:opacity-30 transition-transform active:scale-95"
                       aria-label="Next party"
                     >
                       <ChevronRightIcon className="w-4 h-4" />
@@ -857,7 +865,7 @@ export default function Orders() {
                     <button
                       type="button"
                       onClick={() => setSelectedGroupIndex(null)}
-                      className="w-8 h-8 rounded-full bg-white border border-hairline text-ink flex items-center justify-center hover:bg-surface-soft transition-colors ml-1"
+                      className="w-9 h-9 rounded-full bg-apple-chip-gray/65 text-apple-ink flex items-center justify-center transition-transform active:scale-95 ml-1"
                       aria-label="Close modal"
                     >
                       <CloseIcon className="w-4 h-4" />
@@ -865,10 +873,10 @@ export default function Orders() {
                   </div>
                 </div>
 
-                {/* Product quick-jump pills */}
+                {/* Configurator-chip Product Quick-Jump Pills */}
                 {selectedGroup.rows.length > 1 && (
                   <div
-                    className="flex gap-1.5 mt-3 overflow-x-auto pb-0.5"
+                    className="flex gap-2 mt-3 overflow-x-auto pb-0.5"
                     style={{ scrollbarWidth: 'none' }}
                   >
                     {selectedGroup.rows.map((row, idx) => {
@@ -880,16 +888,16 @@ export default function Orders() {
                           key={row.productId}
                           type="button"
                           onClick={() => scrollToProduct(row.productId)}
-                          className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors border ${
+                          className={`shrink-0 px-3.5 py-1.5 rounded-full text-[12px] transition-transform active:scale-95 border ${
                             isSaved
-                              ? 'bg-[#f4fbf4] text-[#008a05] border-[#b7e1b9]'
+                              ? 'bg-[#eef8f0] text-[#1a7431] border-[#1a7431]/30'
                               : isDirty
-                                ? 'bg-[#fef8eb] text-[#9a5b00] border-[#f5d896]'
+                                ? 'bg-white text-apple-ink border-2 border-apple-focus font-semibold'
                                 : edit.order_yes_no === true
-                                  ? 'bg-ink text-white border-ink'
+                                  ? 'bg-apple-blue text-white border-apple-blue'
                                   : edit.order_yes_no === false
-                                    ? 'bg-[#fff5f4] text-error border-[#f5c2b8]'
-                                    : 'bg-white text-muted border-hairline hover:border-border-strong'
+                                    ? 'bg-apple-parchment text-apple-ink-48 border-apple-hairline'
+                                    : 'bg-white text-apple-ink-80 border-apple-hairline'
                           }`}
                         >
                           {idx + 1}.{' '}
@@ -904,7 +912,7 @@ export default function Orders() {
               </div>
 
               {/* Scrollable Body */}
-              <div className="flex-1 overflow-y-auto px-4 sm:px-7 py-5 bg-surface-soft space-y-3">
+              <div className="flex-1 overflow-y-auto px-4 sm:px-7 py-5 bg-apple-parchment space-y-3">
                 {selectedGroup.rows.map((row) => {
                   const edit = orderEdits[row.productId] || {}
                   const isSaved = savedIds.has(row.productId)
@@ -923,21 +931,19 @@ export default function Orders() {
                       ref={(el) => {
                         productRefs.current[row.productId] = el
                       }}
-                      className={`bg-white rounded-card border p-4 sm:p-5 transition-colors ${
-                        isSaved
-                          ? 'border-[#b7e1b9]'
-                          : isDirty
-                            ? 'border-[#f5d896]'
-                            : 'border-hairline'
+                      className={`apple-utility-card p-5 transition-colors ${
+                        isDirty ? 'border-2 border-apple-focus' : ''
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3 mb-4">
                         <div>
-                          <p className="text-[15px] font-semibold text-ink leading-snug">
+                          <p className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink leading-snug">
                             {row.productName}
                           </p>
                           {row.matchedWith && (
-                            <p className="text-xs text-muted italic mt-0.5">{row.matchedWith}</p>
+                            <p className="text-[12px] text-apple-ink-48 italic mt-0.5">
+                              {row.matchedWith}
+                            </p>
                           )}
                           <div className="mt-1.5">
                             {renderPartyInline(row.partyName, row.partyCode)}
@@ -948,31 +954,35 @@ export default function Orders() {
                             type="text"
                             value={row.quantity || ''}
                             readOnly
-                            className="w-28 px-3 py-1.5 bg-surface-soft border border-hairline-soft rounded-lg text-xs font-medium text-ink outline-none"
+                            className="w-28 px-3 py-1.5 bg-apple-parchment border border-apple-hairline rounded-sm text-[12px] font-semibold text-apple-ink outline-none"
                           />
                           {isSaved && (
-                            <span className="inline-flex items-center gap-1 text-[#008a05] text-xs font-semibold">
+                            <span className="inline-flex items-center gap-1 text-[#1a7431] text-[12px] font-semibold">
                               <CheckIcon className="w-3.5 h-3.5" />
                               Saved
                             </span>
                           )}
                           {!isSaved && isDirty && (
-                            <span className="text-[#9a5b00] text-xs font-medium">Unsaved</span>
+                            <span className="text-apple-blue text-[12px] font-semibold">
+                              Unsaved
+                            </span>
                           )}
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div>
-                          <p className="text-[11px] font-semibold text-muted mb-1.5">Order?</p>
+                          <p className="text-[12px] font-semibold text-apple-ink-48 mb-1.5">
+                            Order?
+                          </p>
                           <div className="flex gap-1.5">
                             <button
                               type="button"
                               onClick={() => handleEdit(row.productId, 'order_yes_no', true)}
-                              className={`flex-1 h-10 rounded-lg text-xs font-medium transition-colors ${
+                              className={`flex-1 h-10 rounded-full text-[13px] transition-transform active:scale-95 ${
                                 edit.order_yes_no === true
-                                  ? 'bg-[#008a05] text-white'
-                                  : 'bg-surface-soft border border-hairline text-muted hover:text-ink'
+                                  ? 'bg-apple-blue text-white font-semibold'
+                                  : 'bg-apple-parchment border border-apple-hairline text-apple-ink-80'
                               }`}
                             >
                               Yes
@@ -980,10 +990,10 @@ export default function Orders() {
                             <button
                               type="button"
                               onClick={() => handleEdit(row.productId, 'order_yes_no', false)}
-                              className={`flex-1 h-10 rounded-lg text-xs font-medium transition-colors ${
+                              className={`flex-1 h-10 rounded-full text-[13px] transition-transform active:scale-95 ${
                                 edit.order_yes_no === false
-                                  ? 'bg-error text-white'
-                                  : 'bg-surface-soft border border-hairline text-muted hover:text-ink'
+                                  ? 'bg-apple-ink text-white font-semibold'
+                                  : 'bg-apple-parchment border border-apple-hairline text-apple-ink-80'
                               }`}
                             >
                               No
@@ -992,10 +1002,12 @@ export default function Orders() {
                         </div>
 
                         <div>
-                          <p className="text-[11px] font-semibold text-muted mb-1.5">
+                          <p className="text-[12px] font-semibold text-apple-ink-48 mb-1.5">
                             Qty
                             {showHint && (
-                              <span className="ml-1 text-ink font-normal">= {parsedKg} kg</span>
+                              <span className="ml-1 text-apple-blue font-normal">
+                                = {parsedKg} kg
+                              </span>
                             )}
                           </p>
                           {edit.order_yes_no === true ? (
@@ -1003,31 +1015,33 @@ export default function Orders() {
                               type="text"
                               value={qtyRaw[row.productId] ?? ''}
                               onChange={(e) => handleQtyInput(row.productId, e.target.value)}
-                              className="ds-input-compact w-full h-10 font-medium"
+                              className="apple-input-compact w-full h-10"
                               placeholder="e.g. 2x500gm"
                             />
                           ) : (
-                            <div className="h-10 flex items-center text-muted-soft text-sm px-1">
+                            <div className="h-10 flex items-center text-apple-ink-48 text-[14px] px-1">
                               {edit.order_yes_no === false ? '0 kg' : '—'}
                             </div>
                           )}
                         </div>
 
                         <div className="col-span-2 sm:col-span-1">
-                          <p className="text-[11px] font-semibold text-muted mb-1.5">Remarks</p>
+                          <p className="text-[12px] font-semibold text-apple-ink-48 mb-1.5">
+                            Remarks
+                          </p>
                           <input
                             type="text"
                             value={edit.notes || ''}
                             onChange={(e) => handleEdit(row.productId, 'notes', e.target.value)}
-                            className="ds-input-compact w-full h-10 text-xs"
+                            className="apple-input-compact w-full h-10 text-[12px]"
                             placeholder="Add remarks..."
                           />
                         </div>
 
                         <div className="col-span-2 sm:col-span-1">
-                          <p className="text-[11px] font-semibold text-muted mb-1.5">Save</p>
+                          <p className="text-[12px] font-semibold text-apple-ink-48 mb-1.5">Save</p>
                           {isSaved ? (
-                            <div className="h-10 flex items-center text-[#008a05] font-medium text-sm gap-1">
+                            <div className="h-10 flex items-center text-[#1a7431] font-semibold text-[14px] gap-1">
                               <CheckIcon className="w-4 h-4" />
                               Saved
                             </div>
@@ -1036,7 +1050,7 @@ export default function Orders() {
                               type="button"
                               onClick={() => saveOrder(row.productId)}
                               disabled={isSaving || edit.order_yes_no === null}
-                              className="w-full h-10 rounded-lg bg-rausch hover:bg-rausch-active disabled:bg-rausch-disabled text-white text-xs font-medium transition-colors"
+                              className="w-full h-10 rounded-full bg-apple-blue text-white text-[13px] transition-transform active:scale-95 disabled:opacity-40 disabled:active:scale-100"
                             >
                               {isSaving ? 'Saving...' : isDirty ? 'Save changes' : 'Save'}
                             </button>
@@ -1048,51 +1062,49 @@ export default function Orders() {
                 })}
               </div>
 
-              {/* Sticky Footer */}
-              <div className="px-5 sm:px-7 py-3.5 border-t border-hairline bg-white shrink-0">
-                <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-muted">Total qty</span>
-                    <span className="text-sm font-semibold text-ink tabular-nums">
-                      {modalStats.totalOrderQty > 0 ? `${modalStats.totalOrderQty} kg` : '—'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-muted">Conversion</span>
-                    <span
-                      className={`text-sm font-semibold tabular-nums ${
-                        parseFloat(modalStats.conversionPct) >= 50
-                          ? 'text-[#008a05]'
-                          : modalStats.anyDecided
-                            ? 'text-error'
-                            : 'text-muted'
-                      }`}
-                    >
-                      {modalStats.anyDecided ? `${modalStats.conversionPct}%` : '—'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-muted">Ordered</span>
-                    <span className="text-sm font-semibold text-ink tabular-nums">
-                      {modalStats.orderedCount}/{selectedGroup.totalSamples}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => bulkSaveGroup(selectedGroup)}
-                    disabled={bulkSaving || !modalStats.anyDecided}
-                    className="ml-auto px-5 h-10 rounded-lg bg-rausch hover:bg-rausch-active disabled:bg-rausch-disabled text-white text-sm font-medium transition-colors flex items-center gap-2"
-                  >
-                    {bulkSaving
-                      ? 'Saving all...'
-                      : modalStats.hasUnsaved
-                        ? 'Save all changes'
-                        : 'Save all'}
-                  </button>
-                  <span className="hidden sm:block text-xs text-muted-soft">
-                    Esc · Left / Right
+              {/* Frosted Sticky Footer (floating-sticky-bar) */}
+              <div className="px-5 sm:px-8 h-16 border-t border-black/[0.08] bg-apple-parchment/80 backdrop-blur-[20px] backdrop-saturate-[180%] shrink-0 flex items-center gap-4 sm:gap-6 flex-wrap">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[12px] text-apple-ink-48">Total qty</span>
+                  <span className="text-[14px] font-semibold text-apple-ink tabular-nums">
+                    {modalStats.totalOrderQty > 0 ? `${modalStats.totalOrderQty} kg` : '—'}
                   </span>
                 </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[12px] text-apple-ink-48">Conversion</span>
+                  <span
+                    className={`text-[14px] font-semibold tabular-nums ${
+                      parseFloat(modalStats.conversionPct) >= 50
+                        ? 'text-[#1a7431]'
+                        : modalStats.anyDecided
+                          ? 'text-apple-blue'
+                          : 'text-apple-ink-48'
+                    }`}
+                  >
+                    {modalStats.anyDecided ? `${modalStats.conversionPct}%` : '—'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[12px] text-apple-ink-48">Ordered</span>
+                  <span className="text-[14px] font-semibold text-apple-ink tabular-nums">
+                    {modalStats.orderedCount}/{selectedGroup.totalSamples}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => bulkSaveGroup(selectedGroup)}
+                  disabled={bulkSaving || !modalStats.anyDecided}
+                  className="apple-btn-primary ml-auto"
+                >
+                  {bulkSaving
+                    ? 'Saving all...'
+                    : modalStats.hasUnsaved
+                      ? 'Save all changes'
+                      : 'Save all'}
+                </button>
+                <span className="hidden sm:block text-[12px] text-apple-ink-48">
+                  Esc · Left / Right
+                </span>
               </div>
             </div>
           </div>

@@ -36,97 +36,94 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
-      {/* Minimal Header */}
-      <header className="border-b border-hairline">
-        <div className="max-w-[1280px] mx-auto px-6 h-20 flex items-center">
-          <div className="flex items-center gap-2.5">
-            <BrandMark className="w-8 h-8" />
-            <span className="text-[16px] font-semibold tracking-tight text-ink">
-              Surface Paints
-            </span>
+    <div className="min-h-screen bg-apple-parchment flex flex-col">
+      {/* Global Nav Bar */}
+      <header className="bg-black text-white h-[44px] w-full">
+        <div className="max-w-[1024px] mx-auto px-4 sm:px-6 h-full flex items-center justify-between">
+          <div className="inline-flex items-center gap-2 text-[12px] tracking-[-0.12px] text-white">
+            <BrandMark className="w-[18px] h-[18px]" />
+            <span className="font-semibold">Surface Paints</span>
           </div>
+          <span className="text-[12px] tracking-[-0.12px] text-white/70">
+            Powder Coating
+          </span>
         </div>
       </header>
 
-      {/* Centered Login Dialog Card */}
+      {/* Sign In Card */}
       <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-[440px] bg-white border border-hairline rounded-card shadow-float overflow-hidden">
-          <div className="px-6 py-5 border-b border-hairline-soft">
-            <h1 className="text-[16px] font-semibold text-ink text-center">
-              Log in to Surface Paints
+        <div className="w-full max-w-[440px] apple-utility-card p-7 sm:p-9">
+          <div className="mb-7">
+            <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.374px] text-apple-ink">
+              Sign in.
             </h1>
+            <p className="text-[17px] leading-[1.44] tracking-[-0.374px] text-apple-ink-48 mt-2">
+              Manage powder coating samples and orders.
+            </p>
           </div>
 
-          <div className="p-6 sm:p-7">
-            <h2 className="text-[22px] font-medium tracking-[-0.02em] text-ink mb-1">
-              Welcome back
-            </h2>
-            <p className="text-sm text-muted mb-6">
-              Powder coating sample and order tracking
-            </p>
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 px-4 py-3 rounded-sm border border-[#e00b41]/30 bg-[#fff5f5] text-[#c13515] text-[14px] tracking-[-0.224px]"
+            >
+              {error}
+            </div>
+          )}
 
-            {error && (
-              <div
-                role="alert"
-                className="mb-5 px-4 py-3 rounded-lg border border-[#f5c2b8] bg-[#fff5f4] text-error text-sm"
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label
+                htmlFor="login-username"
+                className="block text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-1.5"
               >
-                {error}
-              </div>
-            )}
+                Username
+              </label>
+              <input
+                id="login-username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="apple-input"
+                placeholder="Username"
+                autoComplete="username"
+                required
+              />
+            </div>
 
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="login-username"
-                  className="block text-sm font-medium text-ink mb-1.5"
-                >
-                  Username
-                </label>
-                <input
-                  id="login-username"
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="ds-input"
-                  placeholder="Enter username"
-                  autoComplete="username"
-                  required
-                />
-              </div>
+            <div>
+              <label
+                htmlFor="login-password"
+                className="block text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-1.5"
+              >
+                Password
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="apple-input"
+                placeholder="Password"
+                autoComplete="current-password"
+                required
+              />
+            </div>
 
-              <div>
-                <label
-                  htmlFor="login-password"
-                  className="block text-sm font-medium text-ink mb-1.5"
-                >
-                  Password
-                </label>
-                <input
-                  id="login-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="ds-input"
-                  placeholder="Enter password"
-                  autoComplete="current-password"
-                  required
-                />
-              </div>
-
+            <div className="pt-2">
               <button
                 type="submit"
                 disabled={loading}
-                className="ds-btn-primary w-full mt-2"
+                className="apple-btn-primary w-full py-3"
               >
-                {loading ? 'Logging in...' : 'Continue'}
+                {loading ? 'Signing in...' : 'Sign in'}
               </button>
-            </form>
+            </div>
+          </form>
 
-            <p className="text-center text-[13px] text-muted mt-6">
-              Surface Paints Pvt. Ltd. · 2026
-            </p>
-          </div>
+          <p className="text-center text-[12px] tracking-[-0.12px] text-apple-ink-48 mt-7">
+            Surface Paints Pvt. Ltd. · 2026
+          </p>
         </div>
       </main>
     </div>

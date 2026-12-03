@@ -6,34 +6,44 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss03";
   }
 
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
-    background-color: #ffffff;
-    color: #222222;
-    line-height: 1.43;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    background-color: #f5f5f7;
+    color: #1d1d1f;
+    line-height: 1.44;
+    font-weight: 400;
   }
 }
 
 @layer components {
-  .ds-input {
-    @apply w-full bg-white text-ink placeholder:text-muted-soft border border-border-strong rounded-lg px-3.5 py-3 text-[15px] transition-colors focus:outline-none focus:border-2 focus:border-ink;
+  .apple-input {
+    @apply w-full bg-white text-apple-ink placeholder:text-apple-ink-48 border border-apple-hairline rounded-sm px-3.5 py-3 text-[15px] font-normal transition-colors focus:outline-none focus:border-apple-focus focus:ring-2 focus:ring-apple-focus/25;
   }
 
-  .ds-input-compact {
-    @apply bg-white text-ink placeholder:text-muted-soft border border-hairline rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus:border-2 focus:border-ink;
+  .apple-input-compact {
+    @apply bg-white text-apple-ink placeholder:text-apple-ink-48 border border-apple-hairline rounded-sm px-3 py-2 text-[14px] font-normal transition-colors focus:outline-none focus:border-apple-focus focus:ring-2 focus:ring-apple-focus/25;
   }
 
-  .ds-btn-primary {
-    @apply inline-flex items-center justify-center bg-rausch hover:bg-rausch-active active:bg-rausch-active text-white font-medium rounded-lg px-6 h-12 text-base transition-colors disabled:bg-rausch-disabled disabled:cursor-not-allowed;
+  .apple-btn-primary {
+    @apply inline-flex items-center justify-center bg-apple-blue text-white font-normal rounded-full px-[22px] py-[11px] text-[15px] leading-none transition-transform active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-focus focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100;
   }
 
-  .ds-btn-secondary {
-    @apply inline-flex items-center justify-center bg-white hover:bg-surface-soft text-ink font-medium border border-ink rounded-lg px-5 h-12 text-base transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+  .apple-btn-secondary-pill {
+    @apply inline-flex items-center justify-center bg-white text-apple-blue border border-apple-blue font-normal rounded-full px-[22px] py-[10px] text-[15px] leading-none transition-transform active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-focus focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
-  .ds-card {
-    @apply bg-white border border-hairline rounded-card;
+  .apple-btn-pearl {
+    @apply inline-flex items-center justify-center bg-apple-pearl text-apple-ink-80 border-[3px] border-apple-divider-soft font-normal rounded-md px-3.5 py-2 text-[14px] leading-tight transition-transform active:scale-95 disabled:opacity-40;
+  }
+
+  .apple-btn-dark {
+    @apply inline-flex items-center justify-center bg-apple-ink text-white font-normal rounded-sm px-[15px] py-2 text-[14px] leading-tight transition-transform active:scale-95 disabled:opacity-40;
+  }
+
+  .apple-utility-card {
+    @apply bg-white border border-apple-hairline rounded-lg;
   }
 }

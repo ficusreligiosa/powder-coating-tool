@@ -10,7 +10,7 @@ import {
   SlidersIcon,
   CheckIcon,
   MapPinIcon,
-  ArrowRightIcon,
+  ChevronRightIcon,
 } from '../components/Icons'
 
 export default function Dashboard() {
@@ -27,25 +27,26 @@ export default function Dashboard() {
   const [ordersThisMonth, setOrdersThisMonth] = useState(0)
   const [conversionRate, setConversionRate] = useState(null)
 
-  const fetchStats = useCallback(async () => {
-    setStatsLoading(true)
+  const refreshAll = useCallback(async () => {
     const headers = { Authorization: `Bearer ${token}` }
     try {
-      const pendingRes = await axios.get(`${API}/samples/pending`, { headers })
+      const [pendingRes, samplesRes] = await Promise.all([
+        axios.get(`${API}/samples/pending`, { headers }),
+        axios.get(`${API}/samples/?duration=1`, { headers }),
+      ])
       setPendingCount(pendingRes.data.length)
-
-      const samplesRes = await axios.get(`${API}/samples/?duration=1`, { headers })
-      const samples = samplesRes.data
+      if (user.role === 'data_entry' || user.role === 'admin') {
+        setPendingSamples(pendingRes.data)
+      }
 
       let totalProducts = 0
       let orderedProducts = 0
-      samples.forEach((s) => {
+      samplesRes.data.forEach((s) => {
         s.products?.forEach((p) => {
           totalProducts++
           if (p.order_detail?.order_yes_no === true) orderedProducts++
         })
       })
-
       setOrdersThisMonth(orderedProducts)
       setConversionRate(
         totalProducts > 0 ? ((orderedProducts / totalProducts) * 100).toFixed(1) : 0
@@ -55,18 +56,7 @@ export default function Dashboard() {
     } finally {
       setStatsLoading(false)
     }
-  }, [token])
-
-  const fetchPending = useCallback(async () => {
-    const headers = { Authorization: `Bearer ${token}` }
-    try {
-      const res = await axios.get(`${API}/samples/pending`, { headers })
-      setPendingSamples(res.data)
-      setPendingCount(res.data.length)
-    } catch (err) {
-      console.error(err)
-    }
-  }, [token])
+  }, [token, user.role])
 
   useEffect(() => {
     let active = true
@@ -118,8 +108,7 @@ export default function Dashboard() {
       )
       setSuccess('Sample marked as complete.')
       setTimeout(() => setSuccess(''), 3000)
-      fetchPending()
-      fetchStats()
+      refreshAll()
     } catch (err) {
       console.error(err)
     } finally {
@@ -131,7 +120,7 @@ export default function Dashboard() {
     {
       label: 'Pending samples',
       value: statsLoading ? '—' : pendingCount,
-      sub: 'Waiting for completion',
+      sub: 'Awaiting completion',
     },
     {
       label: 'Orders received',
@@ -147,143 +136,167 @@ export default function Dashboard() {
 
   const actions = [
     {
-      label: 'Add Sample',
+      label: 'New Request',
       to: '/samples/add',
       Icon: PlusCircleIcon,
       roles: ['data_entry', 'admin', 'salesperson'],
-      desc: 'Record a new sample request',
-      primary: true,
+      desc: 'Log a new powder coating sample request for a party.',
     },
     {
-      label: 'View Samples',
+      label: 'Samples',
       to: '/samples',
       Icon: FlaskIcon,
       roles: ['data_entry', 'calculation', 'admin', 'salesperson'],
-      desc: 'Browse and filter all samples',
+      desc: 'Filter and review all submitted samples by date or city.',
     },
     {
-      label: 'Fill Orders',
+      label: 'Orders',
       to: '/orders',
       Icon: PackageIcon,
       roles: ['calculation', 'admin'],
-      desc: 'Update order quantities & notes',
+      desc: 'Record order confirmations, kg quantities, and conversion.',
     },
     {
-      label: 'Admin Panel',
+      label: 'Admin',
       to: '/admin',
       Icon: SlidersIcon,
       roles: ['admin'],
-      desc: 'Users, parties, cities & CSV import',
+      desc: 'Manage team members, parties, stations, and CSV imports.',
     },
   ].filter((a) => a.roles.includes(user.role))
 
+  const canAdd =
+    user.role === 'admin' || user.role === 'data_entry' || user.role === 'salesperson'
+
   return (
-    <Layout>
-      <div className="space-y-10">
-        {/* Welcome */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div>
-            <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">
-              Good day, {user.full_name?.split(' ')[0] || user.username}
+    <Layout fullBleed>
+      {/* Tile 1: Dark Overview Tile (#272729) */}
+      <section className="bg-apple-tile-1 text-white py-14 sm:py-20">
+        <div className="max-w-[1024px] mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto">
+            <h1 className="text-[34px] sm:text-[40px] font-semibold leading-[1.1] tracking-[-0.01em] text-white">
+              Welcome, {user.full_name?.split(' ')[0] || user.username}.
             </h1>
-            <p className="text-sm text-muted mt-1">
-              Overview of sample requests and recent conversions.
+            <p className="text-[21px] sm:text-[24px] font-light leading-[1.35] text-apple-body-muted mt-3">
+              Powder coating sample requests and conversions at a glance.
             </p>
-          </div>
-          {(user.role === 'admin' || user.role === 'data_entry' || user.role === 'salesperson') && (
-            <Link
-              to="/samples/add"
-              className="inline-flex items-center justify-center gap-2 bg-rausch hover:bg-rausch-active text-white text-sm font-medium rounded-full px-5 py-2.5 transition-colors self-start sm:self-auto"
-            >
-              <PlusCircleIcon className="w-4 h-4" />
-              New Request
-            </Link>
-          )}
-        </div>
 
-        {success && (
-          <div className="flex items-center gap-2.5 px-4 py-3 rounded-lg border border-[#b7e1b9] bg-[#f4fbf4] text-[#008a05] text-sm font-medium">
-            <CheckIcon className="w-4 h-4 shrink-0" />
-            <span>{success}</span>
-          </div>
-        )}
-
-        {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="ds-card p-6">
-              <p className="text-[13px] font-medium text-muted">{stat.label}</p>
-              <p
-                className={`text-[38px] font-semibold tracking-[-0.03em] leading-[1.1] mt-3 tabular-nums ${
-                  statsLoading ? 'text-muted-soft' : 'text-ink'
-                }`}
+            <div className="flex items-center justify-center gap-4 flex-wrap mt-7">
+              {canAdd && (
+                <Link to="/samples/add" className="apple-btn-primary">
+                  New sample request
+                </Link>
+              )}
+              <Link
+                to="/samples"
+                className="inline-flex items-center gap-1 text-[17px] tracking-[-0.374px] text-apple-sky hover:underline"
               >
-                {stat.value}
-              </p>
-              <p className="text-[13px] text-muted mt-2">{stat.sub}</p>
+                <span>Browse all samples</span>
+                <ChevronRightIcon className="w-4 h-4" />
+              </Link>
             </div>
-          ))}
-        </div>
+          </div>
 
-        {/* Quick Actions */}
-        <section>
-          <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-ink mb-4">
-            Quick actions
+          {/* 3-Column Dark Tile Metrics (micro-step #2a2a2c) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12">
+            {stats.map((stat) => (
+              <div
+                key={stat.label}
+                className="bg-apple-tile-2 px-6 py-6 text-center sm:text-left"
+              >
+                <p className="text-[14px] tracking-[-0.224px] text-apple-body-muted">
+                  {stat.label}
+                </p>
+                <p className="text-[40px] font-semibold leading-[1.1] tracking-[-0.02em] text-white mt-2 tabular-nums">
+                  {stat.value}
+                </p>
+                <p className="text-[12px] tracking-[-0.12px] text-apple-ink-48 mt-2">
+                  {stat.sub}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Tile 2: Parchment Workspace Cards (#f5f5f7) */}
+      <section className="bg-apple-parchment py-14 sm:py-20">
+        <div className="max-w-[1024px] mx-auto px-4 sm:px-6">
+          <h2 className="text-[30px] sm:text-[34px] font-semibold leading-[1.2] tracking-[-0.374px] text-apple-ink mb-8">
+            Workspace.
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {actions.map(({ label, to, Icon, desc }) => (
               <Link
                 key={label}
                 to={to}
-                className="ds-card p-5 hover:shadow-float transition-shadow flex flex-col justify-between gap-4 group"
+                className="apple-utility-card p-6 flex flex-col justify-between gap-6 transition-transform active:scale-[0.98] group"
               >
-                <div className="flex items-center justify-between">
-                  <div className="w-10 h-10 rounded-full bg-surface-strong text-ink flex items-center justify-center">
-                    <Icon className="w-[18px] h-[18px]" />
+                <div className="space-y-4">
+                  <div className="w-10 h-10 rounded-full bg-apple-parchment text-apple-ink flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
                   </div>
-                  <ArrowRightIcon className="w-4 h-4 text-muted-soft group-hover:text-ink transition-colors" />
+                  <div>
+                    <h3 className="text-[17px] font-semibold leading-[1.24] tracking-[-0.374px] text-apple-ink">
+                      {label}
+                    </h3>
+                    <p className="text-[14px] leading-[1.43] tracking-[-0.224px] text-apple-ink-48 mt-1.5">
+                      {desc}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-[16px] font-semibold text-ink">{label}</h3>
-                  <p className="text-[13px] text-muted mt-0.5">{desc}</p>
-                </div>
+                <span className="inline-flex items-center gap-1 text-[14px] tracking-[-0.224px] text-apple-blue group-hover:underline">
+                  <span>Open</span>
+                  <ChevronRightIcon className="w-3.5 h-3.5" />
+                </span>
               </Link>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Pending Queue — Data Entry / Admin */}
-        {(user.role === 'data_entry' || user.role === 'admin') && (
-          <section>
-            <div className="flex items-baseline justify-between mb-4">
-              <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">
-                Pending queue
+      {/* Tile 3: Pure White Pending Queue (#ffffff) — Data Entry / Admin */}
+      {(user.role === 'data_entry' || user.role === 'admin') && (
+        <section className="bg-white py-14 sm:py-20">
+          <div className="max-w-[1024px] mx-auto px-4 sm:px-6">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-8">
+              <h2 className="text-[30px] sm:text-[34px] font-semibold leading-[1.2] tracking-[-0.374px] text-apple-ink">
+                Pending queue.
               </h2>
-              <span className="text-sm text-muted">
-                {pendingSamples.length} {pendingSamples.length === 1 ? 'sample' : 'samples'}
+              <span className="text-[14px] tracking-[-0.224px] text-apple-ink-48">
+                {pendingSamples.length}{' '}
+                {pendingSamples.length === 1 ? 'sample waiting' : 'samples waiting'}
               </span>
             </div>
 
+            {success && (
+              <div className="mb-6 flex items-center gap-2 px-4 py-3 rounded-sm border border-[#248a3d]/30 bg-[#f2fbf4] text-[#1a7431] text-[14px]">
+                <CheckIcon className="w-4 h-4 shrink-0" />
+                <span>{success}</span>
+              </div>
+            )}
+
             {pendingSamples.length === 0 ? (
-              <div className="ds-card p-10 text-center">
-                <div className="w-10 h-10 rounded-full bg-surface-strong text-ink mx-auto flex items-center justify-center mb-3">
-                  <CheckIcon className="w-5 h-5" />
-                </div>
-                <p className="text-sm font-medium text-ink">All caught up</p>
-                <p className="text-sm text-muted mt-1">There are no pending samples right now.</p>
+              <div className="apple-utility-card p-10 text-center bg-apple-parchment border-apple-hairline">
+                <p className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
+                  All caught up.
+                </p>
+                <p className="text-[14px] tracking-[-0.224px] text-apple-ink-48 mt-1">
+                  There are no pending samples waiting for completion.
+                </p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {pendingSamples.map((sample) => (
-                  <div key={sample.id} className="ds-card p-5 sm:p-6">
-                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
+                  <div key={sample.id} className="apple-utility-card p-6">
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                       <div className="flex-1 min-w-0">
-                        {/* Status + Date */}
-                        <div className="flex items-center gap-3 flex-wrap mb-2.5">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#fef8eb] text-[#9a5b00] border border-[#f5d896]">
+                        <div className="flex items-center gap-3 flex-wrap mb-2">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] bg-apple-parchment text-apple-ink-80 border border-apple-hairline">
                             Pending
                           </span>
-                          <span className="text-[13px] text-muted">
+                          <span className="text-[12px] tracking-[-0.12px] text-apple-ink-48">
                             {new Date(sample.order_received_date).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
@@ -292,39 +305,35 @@ export default function Dashboard() {
                           </span>
                         </div>
 
-                        {/* Salesperson + City */}
                         <div className="flex items-center gap-3 flex-wrap">
-                          <p className="text-[16px] font-semibold text-ink">
+                          <p className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
                             {sample.sales_person_name || '—'}
                           </p>
                           {sample.city_name && sample.city_name !== '—' && (
-                            <span className="inline-flex items-center gap-1 text-xs text-muted bg-surface-soft border border-hairline-soft px-2.5 py-0.5 rounded-full">
+                            <span className="inline-flex items-center gap-1 text-[12px] text-apple-ink-80 bg-apple-parchment px-2.5 py-0.5 rounded-full">
                               <MapPinIcon className="w-3 h-3" />
                               {sample.city_name}
                             </span>
                           )}
                         </div>
 
-                        {/* Products */}
                         <div className="flex flex-wrap gap-2 mt-3">
                           {sample.products?.map((p) => (
                             <span
                               key={p.id}
-                              className="text-[13px] bg-surface-soft text-ink border border-hairline-soft px-3 py-1 rounded-full font-medium"
+                              className="text-[14px] tracking-[-0.224px] bg-apple-parchment text-apple-ink px-3 py-1 rounded-full"
                             >
                               {p.product_name} · {p.quantity}
                             </span>
                           ))}
                         </div>
 
-                        {/* Salesperson Remark */}
                         {sample.salesperson_remark && (
-                          <p className="text-[13px] text-body mt-3 border-l-2 border-hairline pl-3">
+                          <p className="text-[14px] leading-[1.43] tracking-[-0.224px] text-apple-ink-80 mt-3 border-l-2 border-apple-hairline pl-3">
                             {sample.salesperson_remark}
                           </p>
                         )}
 
-                        {/* Completion Remark Input */}
                         <div className="mt-4">
                           <input
                             type="text"
@@ -333,7 +342,7 @@ export default function Dashboard() {
                             onChange={(e) =>
                               setRemark((r) => ({ ...r, [sample.id]: e.target.value }))
                             }
-                            className="ds-input-compact w-full max-w-sm"
+                            className="apple-input-compact w-full max-w-sm"
                           />
                         </div>
                       </div>
@@ -342,9 +351,8 @@ export default function Dashboard() {
                         type="button"
                         onClick={() => markComplete(sample.id)}
                         disabled={completing === sample.id}
-                        className="inline-flex items-center justify-center gap-2 bg-ink hover:bg-[#000000] text-white text-sm font-medium rounded-lg px-4 h-10 transition-colors disabled:opacity-40 whitespace-nowrap shrink-0 self-start"
+                        className="apple-btn-primary shrink-0 self-start"
                       >
-                        <CheckIcon className="w-4 h-4" />
                         {completing === sample.id ? 'Marking...' : 'Mark complete'}
                       </button>
                     </div>
@@ -352,9 +360,17 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-          </section>
-        )}
-      </div>
+          </div>
+        </section>
+      )}
+
+      {/* Apple Parchment Footer */}
+      <footer className="bg-apple-parchment border-t border-apple-hairline py-8">
+        <div className="max-w-[1024px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] tracking-[-0.12px] text-apple-ink-48">
+          <span>Surface Paints Pvt. Ltd. · Powder Coating Sample Management</span>
+          <span>Copyright 2026</span>
+        </div>
+      </footer>
     </Layout>
   )
 }
