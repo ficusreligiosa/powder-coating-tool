@@ -1,12 +1,18 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { Fragment, useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import axios from 'axios'
 import Layout from '../components/Layout'
 import { API } from '../config'
+import {
+  CheckIcon,
+  CloseIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PackageIcon,
+} from '../components/Icons'
 
 const SHUSHIL_ID = 2
 const MUKESH_ID = 3
 
-// ── Quantity parser ────────────────────────────────────────────────────────────
 function parseQuantityToKg(raw) {
   if (!raw && raw !== 0) return null
   const str = String(raw).trim().toLowerCase()
@@ -34,7 +40,6 @@ function parseQuantityToKg(raw) {
 
 export default function Orders() {
   const token = localStorage.getItem('token')
-  const headers = { Authorization: `Bearer ${token}` }
   const user = JSON.parse(localStorage.getItem('user') || '{}')
 
   const [samples, setSamples] = useState([])
@@ -52,28 +57,26 @@ export default function Orders() {
 
   const productRefs = useRef({})
 
-  // ── Role-based party display ───────────────────────────────────────────────
   const renderPartyInline = (partyName, partyCode) => {
     if (user.role === 'data_entry') {
       return (
-        <span className="font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-sm font-semibold">
+        <span className="font-mono bg-surface-soft border border-hairline-soft text-ink px-2.5 py-0.5 rounded-md text-xs font-medium">
           {partyCode || partyName || '—'}
         </span>
       )
     }
     if (user.role === 'salesperson') {
       return (
-        <span className="text-sm font-black text-slate-700">
+        <span className="text-sm font-semibold text-ink">
           {partyName || '—'}
         </span>
       )
     }
-    // admin + calculation — dono dikhe
     return (
       <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-black text-slate-700">{partyName || '—'}</span>
+        <span className="text-sm font-semibold text-ink">{partyName || '—'}</span>
         {partyCode && (
-          <span className="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded w-fit">
+          <span className="text-xs font-mono text-muted bg-surface-soft border border-hairline-soft px-2 py-0.5 rounded w-fit">
             {partyCode}
           </span>
         )}
@@ -81,17 +84,19 @@ export default function Orders() {
     )
   }
 
-  // Group key bhi role ke hisaab se
-  const getGroupKey = (sample) => {
-    if (user.role === 'data_entry') {
-      return sample.party_code || sample.party_name || sample.party_name_direct || 'Unknown'
-    }
-    return sample.party_name || sample.party_name_direct || sample.party_code || 'Unknown'
-  }
+  const getGroupKey = useCallback(
+    (sample) => {
+      if (user.role === 'data_entry') {
+        return sample.party_code || sample.party_name || sample.party_name_direct || 'Unknown'
+      }
+      return sample.party_name || sample.party_name_direct || sample.party_code || 'Unknown'
+    },
+    [user.role]
+  )
 
-  // ── Fetch ──────────────────────────────────────────────────────────────────
   const fetchSamples = useCallback(async () => {
     setLoading(true)
+    const headers = { Authorization: `Bearer ${token}` }
     try {
       let url = `${API}/samples/?duration=${duration}`
       if (entryBy === 'shushil') url += `&created_by=${SHUSHIL_ID}`
@@ -103,16 +108,15 @@ export default function Orders() {
       const edits = {}
       const rawQty = {}
 
-      data.forEach(sample => {
-        sample.products?.forEach(p => {
+      data.forEach((sample) => {
+        sample.products?.forEach((p) => {
           edits[p.id] = {
             order_yes_no: p.order_detail?.order_yes_no ?? null,
             quantity_kg: p.order_detail?.quantity_kg ?? '',
             notes: p.order_detail?.notes ?? '',
           }
-          rawQty[p.id] = p.order_detail?.quantity_kg != null
-            ? String(p.order_detail.quantity_kg)
-            : ''
+          rawQty[p.id] =
+            p.order_detail?.quantity_kg != null ? String(p.order_detail.quantity_kg) : ''
         })
       })
 
@@ -125,16 +129,54 @@ export default function Orders() {
     } finally {
       setLoading(false)
     }
-  }, [duration, entryBy, location])
+  }, [duration, entryBy, location, token])
 
   useEffect(() => {
-    if (entryBy !== 'shushil') setLocation('all')
-    fetchSamples()
-  }, [duration, entryBy, location])
+    let active = true
+    const headers = { Authorization: `Bearer ${token}` }
+    const loadSamples = async () => {
+      try {
+        let url = `${API}/samples/?duration=${duration}`
+        if (entryBy === 'shushil') url += `&created_by=${SHUSHIL_ID}`
+        else if (entryBy === 'mukesh') url += `&created_by=${MUKESH_ID}`
+        if (entryBy === 'shushil' && location !== 'all') url += `&location=${location}`
 
-  // ── Edit handler ───────────────────────────────────────────────────────────
+        const res = await axios.get(url, { headers })
+        if (!active) return
+        const data = res.data
+        const edits = {}
+        const rawQty = {}
+
+        data.forEach((sample) => {
+          sample.products?.forEach((p) => {
+            edits[p.id] = {
+              order_yes_no: p.order_detail?.order_yes_no ?? null,
+              quantity_kg: p.order_detail?.quantity_kg ?? '',
+              notes: p.order_detail?.notes ?? '',
+            }
+            rawQty[p.id] =
+              p.order_detail?.quantity_kg != null ? String(p.order_detail.quantity_kg) : ''
+          })
+        })
+
+        setOrderEdits(edits)
+        setQtyRaw(rawQty)
+        setDirtyIds(new Set())
+        setSamples(data)
+      } catch (err) {
+        console.error(err)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadSamples()
+    return () => {
+      active = false
+    }
+  }, [duration, entryBy, location, token])
+
   const handleEdit = (productId, field, value) => {
-    setOrderEdits(prev => ({
+    setOrderEdits((prev) => ({
       ...prev,
       [productId]: {
         ...prev[productId],
@@ -142,59 +184,75 @@ export default function Orders() {
         ...(field === 'order_yes_no' && !value ? { quantity_kg: 0 } : {}),
       },
     }))
-    setDirtyIds(prev => new Set([...prev, productId]))
-    setSavedIds(prev => { const n = new Set(prev); n.delete(productId); return n })
+    setDirtyIds((prev) => new Set([...prev, productId]))
+    setSavedIds((prev) => {
+      const n = new Set(prev)
+      n.delete(productId)
+      return n
+    })
   }
 
   const handleQtyInput = (productId, raw) => {
-    setQtyRaw(prev => ({ ...prev, [productId]: raw }))
+    setQtyRaw((prev) => ({ ...prev, [productId]: raw }))
     const parsed = parseQuantityToKg(raw)
     if (parsed !== null) {
       handleEdit(productId, 'quantity_kg', parsed)
     }
   }
 
-  // ── Save single ───────────────────────────────────────────────────────────
   const saveOrder = async (productId) => {
-    setSaving(prev => ({ ...prev, [productId]: true }))
+    setSaving((prev) => ({ ...prev, [productId]: true }))
+    const headers = { Authorization: `Bearer ${token}` }
     try {
       const detail = orderEdits[productId] || {}
-      await axios.put(`${API}/orders/${productId}`, {
-        order_yes_no: detail.order_yes_no ?? false,
-        quantity_kg: detail.quantity_kg || 0,
-        notes: detail.notes || '',
-      }, { headers })
-      setSavedIds(prev => new Set([...prev, productId]))
-      setDirtyIds(prev => { const n = new Set(prev); n.delete(productId); return n })
-      setTimeout(() => setSavedIds(prev => {
-        const n = new Set(prev); n.delete(productId); return n
-      }), 2500)
+      await axios.put(
+        `${API}/orders/${productId}`,
+        {
+          order_yes_no: detail.order_yes_no ?? false,
+          quantity_kg: detail.quantity_kg || 0,
+          notes: detail.notes || '',
+        },
+        { headers }
+      )
+      setSavedIds((prev) => new Set([...prev, productId]))
+      setDirtyIds((prev) => {
+        const n = new Set(prev)
+        n.delete(productId)
+        return n
+      })
+      setTimeout(
+        () =>
+          setSavedIds((prev) => {
+            const n = new Set(prev)
+            n.delete(productId)
+            return n
+          }),
+        2500
+      )
     } catch (err) {
       console.error(err)
     } finally {
-      setSaving(prev => ({ ...prev, [productId]: false }))
+      setSaving((prev) => ({ ...prev, [productId]: false }))
     }
   }
 
-  // ── Bulk save ─────────────────────────────────────────────────────────────
   const bulkSaveGroup = async (group) => {
     setBulkSaving(true)
     try {
       const saveable = group.rows.filter(
-        r => orderEdits[r.productId]?.order_yes_no !== null
+        (r) => orderEdits[r.productId]?.order_yes_no !== null
       )
-      await Promise.all(saveable.map(row => saveOrder(row.productId)))
+      await Promise.all(saveable.map((row) => saveOrder(row.productId)))
       fetchSamples()
     } finally {
       setBulkSaving(false)
     }
   }
 
-  // ── Flatten rows ──────────────────────────────────────────────────────────
   const allRows = useMemo(() => {
     const rows = []
-    samples.forEach(sample => {
-      sample.products?.forEach(p => {
+    samples.forEach((sample) => {
+      sample.products?.forEach((p) => {
         const edit = orderEdits[p.id] || {}
         rows.push({
           productId: p.id,
@@ -209,66 +267,89 @@ export default function Orders() {
           quantity: p.quantity,
           matchedWith: p.matched_with,
           orderYesNo: edit.order_yes_no ?? p.order_detail?.order_yes_no ?? null,
-          quantityKg: edit.quantity_kg !== '' ? edit.quantity_kg : (p.order_detail?.quantity_kg ?? ''),
+          quantityKg:
+            edit.quantity_kg !== '' ? edit.quantity_kg : (p.order_detail?.quantity_kg ?? ''),
           notes: edit.notes ?? p.order_detail?.notes ?? '',
         })
       })
     })
     return rows
-  }, [samples, orderEdits])
+  }, [samples, orderEdits, getGroupKey])
 
-  // ── Group by party (role-aware key) ──────────────────────────────────────
   const partyGroups = useMemo(() => {
     const map = {}
-    allRows.forEach(row => {
+    allRows.forEach((row) => {
       if (!map[row.groupKey]) {
         map[row.groupKey] = {
           groupKey: row.groupKey,
           partyName: row.partyName,
           partyCode: row.partyCode,
-          rows: []
+          rows: [],
         }
       }
       map[row.groupKey].rows.push(row)
     })
-    return Object.values(map).map(g => {
-      const totalSamples = g.rows.length
-      const orderedRows = g.rows.filter(r => r.orderYesNo === true)
-      const totalOrderQty = orderedRows.reduce((s, r) => s + (parseFloat(r.quantityKg) || 0), 0)
-      const estimatedQtyPerSample = totalSamples > 0 ? (totalOrderQty / totalSamples).toFixed(1) : '0'
-      const conversionPct = totalSamples > 0 ? ((orderedRows.length / totalSamples) * 100).toFixed(1) : '0'
-      const hasDirty = g.rows.some(r => dirtyIds.has(r.productId))
-      return { ...g, totalSamples, totalOrderQty, estimatedQtyPerSample, conversionPct, orderedCount: orderedRows.length, hasDirty }
-    }).sort((a, b) => a.groupKey.localeCompare(b.groupKey))
+    return Object.values(map)
+      .map((g) => {
+        const totalSamples = g.rows.length
+        const orderedRows = g.rows.filter((r) => r.orderYesNo === true)
+        const totalOrderQty = orderedRows.reduce(
+          (s, r) => s + (parseFloat(r.quantityKg) || 0),
+          0
+        )
+        const estimatedQtyPerSample =
+          totalSamples > 0 ? (totalOrderQty / totalSamples).toFixed(1) : '0'
+        const conversionPct =
+          totalSamples > 0 ? ((orderedRows.length / totalSamples) * 100).toFixed(1) : '0'
+        const hasDirty = g.rows.some((r) => dirtyIds.has(r.productId))
+        return {
+          ...g,
+          totalSamples,
+          totalOrderQty,
+          estimatedQtyPerSample,
+          conversionPct,
+          orderedCount: orderedRows.length,
+          hasDirty,
+        }
+      })
+      .sort((a, b) => a.groupKey.localeCompare(b.groupKey))
   }, [allRows, dirtyIds])
 
-  // ── Overall summary ───────────────────────────────────────────────────────
   const totalSamples = allRows.length
-  const totalOrders = allRows.filter(r => r.orderYesNo === true).length
-  const totalQty = allRows.filter(r => r.orderYesNo === true).reduce((s, r) => s + (parseFloat(r.quantityKg) || 0), 0)
-  const overallConversion = totalSamples > 0 ? ((totalOrders / totalSamples) * 100).toFixed(1) : '0'
+  const totalOrders = allRows.filter((r) => r.orderYesNo === true).length
+  const totalQty = allRows
+    .filter((r) => r.orderYesNo === true)
+    .reduce((s, r) => s + (parseFloat(r.quantityKg) || 0), 0)
+  const overallConversion =
+    totalSamples > 0 ? ((totalOrders / totalSamples) * 100).toFixed(1) : '0'
 
-  // ── Modal helpers ──────────────────────────────────────────────────────────
   const selectedGroup = selectedGroupIndex !== null ? partyGroups[selectedGroupIndex] : null
 
-  const goPrev = useCallback(() => setSelectedGroupIndex(i => Math.max(0, i - 1)), [])
-  const goNext = useCallback(() => setSelectedGroupIndex(i => Math.min(partyGroups.length - 1, i + 1)), [partyGroups.length])
+  const goPrev = useCallback(
+    () => setSelectedGroupIndex((i) => Math.max(0, i - 1)),
+    []
+  )
+  const goNext = useCallback(
+    () => setSelectedGroupIndex((i) => Math.min(partyGroups.length - 1, i + 1)),
+    [partyGroups.length]
+  )
 
   const modalStats = useMemo(() => {
     if (!selectedGroup) return null
     const orderedRows = selectedGroup.rows.filter(
-      r => (orderEdits[r.productId]?.order_yes_no ?? r.orderYesNo) === true
+      (r) => (orderEdits[r.productId]?.order_yes_no ?? r.orderYesNo) === true
     )
     const totalOrderQty = orderedRows.reduce((s, r) => {
       return s + (parseFloat(orderEdits[r.productId]?.quantity_kg) || 0)
     }, 0)
     const orderedCount = orderedRows.length
-    const conversionPct = selectedGroup.totalSamples > 0
-      ? ((orderedCount / selectedGroup.totalSamples) * 100).toFixed(1)
-      : '0'
-    const hasUnsaved = selectedGroup.rows.some(r => dirtyIds.has(r.productId))
+    const conversionPct =
+      selectedGroup.totalSamples > 0
+        ? ((orderedCount / selectedGroup.totalSamples) * 100).toFixed(1)
+        : '0'
+    const hasUnsaved = selectedGroup.rows.some((r) => dirtyIds.has(r.productId))
     const anyDecided = selectedGroup.rows.some(
-      r => (orderEdits[r.productId]?.order_yes_no ?? r.orderYesNo) !== null
+      (r) => (orderEdits[r.productId]?.order_yes_no ?? r.orderYesNo) !== null
     )
     return { totalOrderQty, orderedCount, conversionPct, hasUnsaved, anyDecided }
   }, [selectedGroup, orderEdits, dirtyIds])
@@ -288,71 +369,120 @@ export default function Orders() {
     productRefs.current[productId]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
-  // ── Render ────────────────────────────────────────────────────────────────
   return (
     <Layout>
       <div className="space-y-6">
-
         {/* Page Header */}
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Orders</h1>
-          <p className="text-slate-400 text-sm mt-1">Track sample conversions and order quantities</p>
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">
+            Orders
+          </h1>
+          <p className="text-sm text-muted mt-1">
+            Track sample conversions and record order quantities by party.
+          </p>
         </div>
 
-        {/* Filters + Summary */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <div className="flex items-end gap-4 flex-wrap">
-
-            <div>
-              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Duration</label>
-              <select value={duration} onChange={e => setDuration(e.target.value)}
-                className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-slate-50">
-                <option value="1">Last 1 Month</option>
-                <option value="3">Last 3 Months</option>
-                <option value="6">Last 6 Months</option>
-                <option value="12">Last 12 Months</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Entry By</label>
-              <select value={entryBy} onChange={e => setEntryBy(e.target.value)}
-                className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-slate-50">
-                <option value="all">All</option>
-                <option value="shushil">Shushil Kumar</option>
-                <option value="mukesh">Mukesh Shukla</option>
-              </select>
-            </div>
-
-            {entryBy === 'shushil' && (
+        {/* Filters + Summary Bar */}
+        <div className="ds-card p-4 sm:p-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <div>
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Location</label>
-                <select value={location} onChange={e => setLocation(e.target.value)}
-                  className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-slate-50">
-                  <option value="all">All Locations</option>
-                  <option value="mbd">Moradabad</option>
-                  <option value="rest">Other Locations</option>
+                <label
+                  htmlFor="orders-duration"
+                  className="text-[11px] font-semibold text-muted block mb-1"
+                >
+                  Duration
+                </label>
+                <select
+                  id="orders-duration"
+                  value={duration}
+                  onChange={(e) => {
+                    setLoading(true)
+                    setDuration(e.target.value)
+                  }}
+                  className="ds-input-compact bg-white pr-7"
+                >
+                  <option value="1">Last 1 month</option>
+                  <option value="3">Last 3 months</option>
+                  <option value="6">Last 6 months</option>
+                  <option value="12">Last 12 months</option>
                 </select>
               </div>
-            )}
+
+              <div>
+                <label
+                  htmlFor="orders-entryby"
+                  className="text-[11px] font-semibold text-muted block mb-1"
+                >
+                  Entry by
+                </label>
+                <select
+                  id="orders-entryby"
+                  value={entryBy}
+                  onChange={(e) => {
+                    const val = e.target.value
+                    setLoading(true)
+                    setEntryBy(val)
+                    if (val !== 'shushil') setLocation('all')
+                  }}
+                  className="ds-input-compact bg-white pr-7"
+                >
+                  <option value="all">All</option>
+                  <option value="shushil">Shushil Kumar</option>
+                  <option value="mukesh">Mukesh Shukla</option>
+                </select>
+              </div>
+
+              {entryBy === 'shushil' && (
+                <div>
+                  <label
+                    htmlFor="orders-location"
+                    className="text-[11px] font-semibold text-muted block mb-1"
+                  >
+                    Location
+                  </label>
+                  <select
+                    id="orders-location"
+                    value={location}
+                    onChange={(e) => {
+                      setLoading(true)
+                      setLocation(e.target.value)
+                    }}
+                    className="ds-input-compact bg-white pr-7"
+                  >
+                    <option value="all">All locations</option>
+                    <option value="mbd">Moradabad</option>
+                    <option value="rest">Other locations</option>
+                  </select>
+                </div>
+              )}
+            </div>
 
             {!loading && (
-              <div className="flex items-center gap-3 ml-auto flex-wrap">
-                <div className="bg-slate-100 rounded-xl px-4 py-2 text-center">
-                  <p className="text-xs text-slate-400 font-medium">Total Samples</p>
-                  <p className="text-xl font-black text-slate-700">{totalSamples}</p>
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="px-4 py-2 rounded-lg border border-hairline bg-surface-soft text-center min-w-[92px]">
+                  <p className="text-[11px] text-muted font-medium">Samples</p>
+                  <p className="text-lg font-semibold text-ink tabular-nums">{totalSamples}</p>
                 </div>
-                <div className="bg-green-50 rounded-xl px-4 py-2 text-center">
-                  <p className="text-xs text-green-500 font-medium">Orders</p>
-                  <p className="text-xl font-black text-green-700">{totalOrders}</p>
+                <div className="px-4 py-2 rounded-lg border border-hairline bg-surface-soft text-center min-w-[92px]">
+                  <p className="text-[11px] text-muted font-medium">Orders</p>
+                  <p className="text-lg font-semibold text-[#008a05] tabular-nums">{totalOrders}</p>
                 </div>
-                <div className="bg-violet-50 rounded-xl px-4 py-2 text-center">
-                  <p className="text-xs text-violet-500 font-medium">Total Qty</p>
-                  <p className="text-xl font-black text-violet-700">{totalQty > 0 ? `${totalQty} kg` : '—'}</p>
+                <div className="px-4 py-2 rounded-lg border border-hairline bg-surface-soft text-center min-w-[92px]">
+                  <p className="text-[11px] text-muted font-medium">Total qty</p>
+                  <p className="text-lg font-semibold text-ink tabular-nums">
+                    {totalQty > 0 ? `${totalQty} kg` : '—'}
+                  </p>
                 </div>
-                <div className={`rounded-xl px-4 py-2 text-center ${parseFloat(overallConversion) >= 50 ? 'bg-amber-50' : 'bg-red-50'}`}>
-                  <p className={`text-xs font-medium ${parseFloat(overallConversion) >= 50 ? 'text-amber-500' : 'text-red-400'}`}>Conversion</p>
-                  <p className={`text-xl font-black ${parseFloat(overallConversion) >= 50 ? 'text-amber-700' : 'text-red-500'}`}>{overallConversion}%</p>
+                <div className="px-4 py-2 rounded-lg border border-hairline bg-surface-soft text-center min-w-[92px]">
+                  <p className="text-[11px] text-muted font-medium">Conversion</p>
+                  <p
+                    className={`text-lg font-semibold tabular-nums ${
+                      parseFloat(overallConversion) >= 50 ? 'text-[#008a05]' : 'text-error'
+                    }`}
+                  >
+                    {overallConversion}%
+                  </p>
                 </div>
               </div>
             )}
@@ -361,84 +491,110 @@ export default function Orders() {
 
         {/* Main Table */}
         {loading ? (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-center py-20">
-            <p className="text-slate-400 text-base">Loading samples...</p>
+          <div className="ds-card flex items-center justify-center py-20">
+            <p className="text-muted text-sm">Loading samples...</p>
           </div>
         ) : allRows.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center py-20">
-            <span className="text-5xl mb-4">📦</span>
-            <p className="text-slate-400 text-base">No samples found for selected filters</p>
+          <div className="ds-card flex flex-col items-center justify-center py-20 px-4 text-center">
+            <div className="w-11 h-11 rounded-full bg-surface-strong text-ink flex items-center justify-center mb-3">
+              <PackageIcon className="w-5 h-5" />
+            </div>
+            <p className="text-sm font-medium text-ink">No samples found</p>
+            <p className="text-sm text-muted mt-1">
+              Try changing the duration or entry filters above.
+            </p>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="ds-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-slate-50 border-b-2 border-slate-200">
-                    <th className="w-4 px-4 py-3.5" />
-                    <th className="text-left px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Sales Person</th>
-                    <th className="text-left px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">City</th>
-                    <th className="text-left px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Date</th>
-                    <th className="text-left px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Product</th>
-                    <th className="text-left px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Sample Qty</th>
-                    <th className="text-center px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Order?</th>
-                    <th className="text-left px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Order Qty</th>
-                    <th className="text-left px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Remark</th>
-                    <th className="text-center px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap border-l-2 border-slate-200">Total Qty</th>
-                    <th className="text-center px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap border-l border-slate-200">Est. Qty/Sample</th>
-                    <th className="text-center px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap border-l border-slate-200">Conversion %</th>
-                    <th className="text-center px-4 py-3.5 text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Save</th>
+                  <tr className="bg-surface-soft border-b border-hairline">
+                    <th className="w-3 px-3 py-3.5" />
+                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                      Sales person
+                    </th>
+                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                      City
+                    </th>
+                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                      Date
+                    </th>
+                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                      Product
+                    </th>
+                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                      Sample qty
+                    </th>
+                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                      Order?
+                    </th>
+                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                      Order qty
+                    </th>
+                    <th className="text-left px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                      Remark
+                    </th>
+                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap border-l border-hairline">
+                      Total qty
+                    </th>
+                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap border-l border-hairline-soft">
+                      Est. qty / sample
+                    </th>
+                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap border-l border-hairline-soft">
+                      Conversion
+                    </th>
+                    <th className="text-center px-4 py-3.5 text-xs font-semibold text-muted whitespace-nowrap">
+                      Save
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {partyGroups.map((group, gi) => (
-                    <>
-                      {/* Clickable party header */}
+                    <Fragment key={group.groupKey}>
+                      {/* Clickable Party Group Header */}
                       <tr
-                        key={`ph-${gi}`}
                         onClick={() => setSelectedGroupIndex(gi)}
-                        className="bg-slate-100/80 border-t-2 border-slate-200 cursor-pointer hover:bg-violet-50 transition-colors group"
+                        className="bg-surface-soft border-t border-b border-hairline cursor-pointer hover:bg-surface-strong transition-colors group"
                       >
                         <td colSpan={13} className="px-4 py-2.5">
-                          <div className="flex items-center gap-2">
-                            {/* ROLE-BASED PARTY HEADER */}
+                          <div className="flex items-center gap-2.5 flex-wrap">
                             {user.role === 'data_entry' ? (
-                              <span className="font-mono bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-lg text-sm font-black group-hover:text-violet-700 transition-colors">
+                              <span className="font-mono bg-white border border-hairline text-ink px-2.5 py-0.5 rounded-md text-xs font-semibold">
                                 {group.partyCode || group.partyName}
                               </span>
                             ) : user.role === 'salesperson' ? (
-                              <span className="text-sm font-black text-slate-700 group-hover:text-violet-700 transition-colors">
+                              <span className="text-sm font-semibold text-ink">
                                 {group.partyName}
                               </span>
                             ) : (
-                              // admin + calculation
                               <div className="flex items-center gap-2">
-                                <span className="text-sm font-black text-slate-700 group-hover:text-violet-700 transition-colors">
+                                <span className="text-sm font-semibold text-ink">
                                   {group.partyName}
                                 </span>
                                 {group.partyCode && (
-                                  <span className="font-mono text-xs bg-slate-200 text-slate-500 px-2 py-0.5 rounded-lg">
+                                  <span className="font-mono text-xs bg-white border border-hairline text-muted px-2 py-0.5 rounded-md">
                                     {group.partyCode}
                                   </span>
                                 )}
                               </div>
                             )}
-                            <span className="text-xs text-slate-400 ml-1">
-                              {group.totalSamples} sample{group.totalSamples > 1 ? 's' : ''}
+                            <span className="text-xs text-muted">
+                              {group.totalSamples} {group.totalSamples === 1 ? 'sample' : 'samples'}
                             </span>
                             {group.hasDirty && (
-                              <span className="text-xs font-bold text-amber-500 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                              <span className="text-[11px] font-medium text-[#9a5b00] bg-[#fef8eb] border border-[#f5d896] px-2 py-0.5 rounded-full">
                                 Unsaved
                               </span>
                             )}
-                            <span className="text-xs text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                              Click to open ↗
+                            <span className="text-xs font-medium text-ink underline opacity-0 group-hover:opacity-100 transition-opacity ml-auto">
+                              Open party view
                             </span>
                           </div>
                         </td>
                       </tr>
 
-                      {/* Product rows */}
+                      {/* Product Rows */}
                       {group.rows.map((row, ri) => {
                         const isLast = ri === group.rows.length - 1
                         const edit = orderEdits[row.productId] || {}
@@ -447,36 +603,66 @@ export default function Orders() {
                         const isDirty = dirtyIds.has(row.productId)
 
                         return (
-                          <tr key={row.productId}
-                            className={`border-b border-slate-100 transition-colors ${isDirty ? 'bg-amber-50/30' : 'hover:bg-violet-50/20'}`}>
-                            <td className="px-4 py-3.5 border-r border-slate-100" />
-                            <td className="px-4 py-3.5 text-sm font-semibold text-slate-700 whitespace-nowrap">{row.salesPerson || '—'}</td>
-                            <td className="px-4 py-3.5 text-sm text-slate-600 whitespace-nowrap">{row.city || '—'}</td>
-                            <td className="px-4 py-3.5 text-sm text-slate-500 whitespace-nowrap">
-                              {new Date(row.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                          <tr
+                            key={row.productId}
+                            className={`border-b border-hairline-soft transition-colors ${
+                              isDirty ? 'bg-[#fef8eb]/50' : 'hover:bg-surface-soft/60'
+                            }`}
+                          >
+                            <td className="px-3 py-3.5 border-r border-hairline-soft" />
+                            <td className="px-4 py-3.5 text-sm font-medium text-ink whitespace-nowrap">
+                              {row.salesPerson || '—'}
+                            </td>
+                            <td className="px-4 py-3.5 text-sm text-body whitespace-nowrap">
+                              {row.city || '—'}
+                            </td>
+                            <td className="px-4 py-3.5 text-sm text-muted whitespace-nowrap">
+                              {new Date(row.date).toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
                             </td>
                             <td className="px-4 py-3.5">
-                              <p className="text-sm font-semibold text-slate-800">{row.productName}</p>
-                              {row.matchedWith && <p className="text-xs text-slate-400 mt-0.5 italic">{row.matchedWith}</p>}
+                              <p className="text-sm font-medium text-ink">{row.productName}</p>
+                              {row.matchedWith && (
+                                <p className="text-xs text-muted mt-0.5 italic">
+                                  {row.matchedWith}
+                                </p>
+                              )}
                             </td>
                             <td className="px-4 py-3.5">
-                              <div className="min-w-[120px]">
+                              <div className="min-w-[110px]">
                                 <input
                                   type="text"
                                   value={row.quantity || ''}
                                   readOnly
-                                  className="w-full px-3 py-2 bg-violet-50 border border-violet-100 rounded-xl text-sm font-bold text-violet-700 outline-none"
+                                  className="w-full px-3 py-1.5 bg-surface-soft border border-hairline-soft rounded-lg text-sm font-medium text-ink outline-none"
                                 />
                               </div>
                             </td>
                             <td className="px-4 py-3.5 text-center">
-                              <div className="flex justify-center gap-1.5">
-                                <button onClick={() => handleEdit(row.productId, 'order_yes_no', true)}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${edit.order_yes_no === true ? 'bg-green-500 text-white shadow-sm' : 'bg-slate-100 text-slate-400 hover:bg-green-50 hover:text-green-600'}`}>
+                              <div className="inline-flex gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleEdit(row.productId, 'order_yes_no', true)}
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                                    edit.order_yes_no === true
+                                      ? 'bg-[#008a05] text-white'
+                                      : 'bg-surface-soft border border-hairline text-muted hover:text-ink'
+                                  }`}
+                                >
                                   Yes
                                 </button>
-                                <button onClick={() => handleEdit(row.productId, 'order_yes_no', false)}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${edit.order_yes_no === false ? 'bg-red-400 text-white shadow-sm' : 'bg-slate-100 text-slate-400 hover:bg-red-50 hover:text-red-500'}`}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleEdit(row.productId, 'order_yes_no', false)}
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                                    edit.order_yes_no === false
+                                      ? 'bg-error text-white'
+                                      : 'bg-surface-soft border border-hairline text-muted hover:text-ink'
+                                  }`}
+                                >
                                   No
                                 </button>
                               </div>
@@ -487,68 +673,91 @@ export default function Orders() {
                                   <input
                                     type="text"
                                     value={qtyRaw[row.productId] ?? ''}
-                                    onChange={e => handleQtyInput(row.productId, e.target.value)}
-                                    className="w-28 px-3 py-1.5 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                                    onChange={(e) => handleQtyInput(row.productId, e.target.value)}
+                                    className="ds-input-compact w-28 font-medium"
                                     placeholder="e.g. 2x500gm"
                                   />
-                                  {qtyRaw[row.productId] && parseQuantityToKg(qtyRaw[row.productId]) !== null &&
+                                  {qtyRaw[row.productId] &&
+                                    parseQuantityToKg(qtyRaw[row.productId]) !== null &&
                                     !/^\d+(\.\d+)?$/.test(String(qtyRaw[row.productId]).trim()) && (
-                                      <p className="text-xs text-violet-500 mt-0.5 font-semibold">
+                                      <p className="text-xs text-muted mt-0.5 font-medium">
                                         = {parseQuantityToKg(qtyRaw[row.productId])} kg
                                       </p>
                                     )}
                                 </div>
                               ) : (
-                                <span className="text-sm text-slate-300">{edit.order_yes_no === false ? '0 kg' : '—'}</span>
+                                <span className="text-sm text-muted-soft">
+                                  {edit.order_yes_no === false ? '0 kg' : '—'}
+                                </span>
                               )}
                             </td>
                             <td className="px-4 py-3.5">
-                              <input type="text" value={edit.notes || ''}
-                                onChange={e => handleEdit(row.productId, 'notes', e.target.value)}
-                                className="w-36 px-3 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-violet-400"
-                                placeholder="Add remark..." />
+                              <input
+                                type="text"
+                                value={edit.notes || ''}
+                                onChange={(e) => handleEdit(row.productId, 'notes', e.target.value)}
+                                className="ds-input-compact w-36 text-xs"
+                                placeholder="Add remark..."
+                              />
                             </td>
 
                             {isLast ? (
                               <>
-                                <td className="px-4 py-3.5 text-center border-l-2 border-slate-200 bg-slate-50/60">
-                                  <span className="text-base font-bold text-slate-800">
+                                <td className="px-4 py-3.5 text-center border-l border-hairline bg-surface-soft/50">
+                                  <span className="text-sm font-semibold text-ink tabular-nums">
                                     {group.totalOrderQty > 0 ? `${group.totalOrderQty} kg` : '—'}
                                   </span>
                                 </td>
-                                <td className="px-4 py-3.5 text-center border-l border-slate-200 bg-slate-50/60">
-                                  <span className="text-base font-bold text-violet-700">
-                                    {group.totalOrderQty > 0 ? `${group.estimatedQtyPerSample} kg` : '—'}
+                                <td className="px-4 py-3.5 text-center border-l border-hairline-soft bg-surface-soft/50">
+                                  <span className="text-sm font-semibold text-ink tabular-nums">
+                                    {group.totalOrderQty > 0
+                                      ? `${group.estimatedQtyPerSample} kg`
+                                      : '—'}
                                   </span>
                                 </td>
-                                <td className="px-4 py-3.5 text-center border-l border-slate-200 bg-slate-50/60">
+                                <td className="px-4 py-3.5 text-center border-l border-hairline-soft bg-surface-soft/50">
                                   <div className="flex flex-col items-center gap-0.5">
-                                    <span className={`text-base font-black ${parseFloat(group.conversionPct) === 100 ? 'text-green-600' :
-                                      parseFloat(group.conversionPct) >= 50 ? 'text-amber-500' :
-                                        group.rows.some(r => r.orderYesNo !== null) ? 'text-red-400' : 'text-slate-300'
-                                      }`}>
-                                      {group.rows.some(r => r.orderYesNo !== null) ? `${group.conversionPct}%` : '—'}
+                                    <span
+                                      className={`text-sm font-semibold tabular-nums ${
+                                        parseFloat(group.conversionPct) === 100
+                                          ? 'text-[#008a05]'
+                                          : parseFloat(group.conversionPct) >= 50
+                                            ? 'text-[#9a5b00]'
+                                            : group.rows.some((r) => r.orderYesNo !== null)
+                                              ? 'text-error'
+                                              : 'text-muted-soft'
+                                      }`}
+                                    >
+                                      {group.rows.some((r) => r.orderYesNo !== null)
+                                        ? `${group.conversionPct}%`
+                                        : '—'}
                                     </span>
-                                    <span className="text-xs text-slate-400">{group.orderedCount}/{group.totalSamples}</span>
+                                    <span className="text-xs text-muted">
+                                      {group.orderedCount}/{group.totalSamples}
+                                    </span>
                                   </div>
                                 </td>
                               </>
                             ) : (
                               <>
-                                <td className="border-l-2 border-slate-200 bg-slate-50/60" />
-                                <td className="border-l border-slate-200 bg-slate-50/60" />
-                                <td className="border-l border-slate-200 bg-slate-50/60" />
+                                <td className="border-l border-hairline bg-surface-soft/50" />
+                                <td className="border-l border-hairline-soft bg-surface-soft/50" />
+                                <td className="border-l border-hairline-soft bg-surface-soft/50" />
                               </>
                             )}
 
                             <td className="px-4 py-3.5 text-center">
                               {isSaved ? (
-                                <span className="text-green-500 text-sm font-bold">✓</span>
+                                <span className="inline-flex items-center justify-center text-[#008a05]">
+                                  <CheckIcon className="w-4 h-4" />
+                                </span>
                               ) : (
-                                <button onClick={() => saveOrder(row.productId)}
+                                <button
+                                  type="button"
+                                  onClick={() => saveOrder(row.productId)}
                                   disabled={isSaving || edit.order_yes_no === null}
-                                  className="px-3 py-1.5 rounded-lg text-white text-xs font-bold disabled:opacity-40 transition-all hover:opacity-90"
-                                  style={{ background: '#7C3AED' }}>
+                                  className="px-3.5 py-1.5 rounded-lg bg-rausch hover:bg-rausch-active disabled:bg-rausch-disabled text-white text-xs font-medium transition-colors"
+                                >
                                   {isSaving ? '...' : 'Save'}
                                 </button>
                               )}
@@ -556,7 +765,7 @@ export default function Orders() {
                           </tr>
                         )
                       })}
-                    </>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
@@ -564,82 +773,104 @@ export default function Orders() {
           </div>
         )}
 
-        {/* ══════════════════════════════════════════════════════
-            FULLSCREEN PARTY MODAL
-        ══════════════════════════════════════════════════════ */}
+        {/* Party Detail Modal */}
         {selectedGroup && modalStats && (
           <div
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
-            onClick={e => e.target === e.currentTarget && setSelectedGroupIndex(null)}
+            className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-2 sm:p-4"
+            onClick={(e) => e.target === e.currentTarget && setSelectedGroupIndex(null)}
           >
-            <div className="bg-white w-full max-w-5xl h-[96vh] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-
-              {/* ── MODAL HEADER ── */}
-              <div className="px-4 sm:px-7 py-4 border-b border-slate-100 bg-white shrink-0">
+            <div className="bg-white w-full max-w-5xl h-[94vh] rounded-modal border border-hairline shadow-float flex flex-col overflow-hidden">
+              {/* Modal Header */}
+              <div className="px-5 sm:px-7 py-4 border-b border-hairline bg-white shrink-0">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {/* ROLE-BASED PARTY NAME IN MODAL */}
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       {user.role === 'data_entry' ? (
-                        <h2 className="text-base sm:text-xl font-black font-mono text-slate-800 truncate">
+                        <h2 className="text-lg sm:text-[20px] font-semibold font-mono text-ink truncate">
                           {selectedGroup.partyCode || selectedGroup.partyName}
                         </h2>
                       ) : user.role === 'salesperson' ? (
-                        <h2 className="text-base sm:text-xl font-black text-slate-800 truncate">
+                        <h2 className="text-lg sm:text-[20px] font-semibold text-ink truncate">
                           {selectedGroup.partyName}
                         </h2>
                       ) : (
-                        // admin + calculation
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-base sm:text-xl font-black text-slate-800 truncate">
+                          <h2 className="text-lg sm:text-[20px] font-semibold text-ink truncate">
                             {selectedGroup.partyName}
                           </h2>
                           {selectedGroup.partyCode && (
-                            <span className="font-mono text-sm bg-slate-100 text-slate-500 px-2.5 py-0.5 rounded-lg shrink-0">
+                            <span className="font-mono text-xs bg-surface-soft border border-hairline-soft text-muted px-2.5 py-0.5 rounded-md shrink-0">
                               {selectedGroup.partyCode}
                             </span>
                           )}
                         </div>
                       )}
-                      <span className="text-xs font-bold bg-violet-100 text-violet-600 px-2.5 py-1 rounded-full shrink-0">
+                      <span className="text-xs font-medium bg-surface-strong text-ink px-2.5 py-0.5 rounded-full shrink-0">
                         {selectedGroupIndex + 1} / {partyGroups.length}
                       </span>
                       {modalStats.hasUnsaved && (
-                        <span className="text-xs font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full shrink-0 animate-pulse">
-                          ● Unsaved changes
+                        <span className="text-xs font-medium text-[#9a5b00] bg-[#fef8eb] border border-[#f5d896] px-2.5 py-0.5 rounded-full shrink-0">
+                          Unsaved changes
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 mt-1.5 flex-wrap">
-                      <span className="text-xs text-slate-400">{selectedGroup.totalSamples} samples</span>
-                      <span className="text-xs font-bold text-violet-600">
-                        {modalStats.totalOrderQty > 0 ? `${modalStats.totalOrderQty} kg` : 'No orders yet'}
+                    <div className="flex items-center gap-4 mt-1.5 flex-wrap text-xs text-muted">
+                      <span>{selectedGroup.totalSamples} samples</span>
+                      <span className="font-medium text-ink">
+                        {modalStats.totalOrderQty > 0
+                          ? `${modalStats.totalOrderQty} kg`
+                          : 'No orders yet'}
                       </span>
-                      <span className={`text-xs font-bold ${parseFloat(modalStats.conversionPct) >= 50 ? 'text-amber-500' : 'text-red-400'}`}>
+                      <span
+                        className={`font-medium ${
+                          parseFloat(modalStats.conversionPct) >= 50
+                            ? 'text-[#008a05]'
+                            : modalStats.anyDecided
+                              ? 'text-error'
+                              : 'text-muted'
+                        }`}
+                      >
                         {modalStats.anyDecided ? `${modalStats.conversionPct}% conversion` : 'Pending'}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button onClick={goPrev} disabled={selectedGroupIndex === 0}
-                      className="px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs sm:text-sm font-bold disabled:opacity-30 hover:bg-slate-200 transition-colors">
-                      ←
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      disabled={selectedGroupIndex === 0}
+                      className="w-8 h-8 rounded-full bg-surface-strong text-ink flex items-center justify-center disabled:opacity-30 hover:bg-hairline-soft transition-colors"
+                      aria-label="Previous party"
+                    >
+                      <ChevronLeftIcon className="w-4 h-4" />
                     </button>
-                    <button onClick={goNext} disabled={selectedGroupIndex === partyGroups.length - 1}
-                      className="px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs sm:text-sm font-bold disabled:opacity-30 hover:bg-slate-200 transition-colors">
-                      →
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      disabled={selectedGroupIndex === partyGroups.length - 1}
+                      className="w-8 h-8 rounded-full bg-surface-strong text-ink flex items-center justify-center disabled:opacity-30 hover:bg-hairline-soft transition-colors"
+                      aria-label="Next party"
+                    >
+                      <ChevronRightIcon className="w-4 h-4" />
                     </button>
-                    <button onClick={() => setSelectedGroupIndex(null)}
-                      className="w-9 h-9 rounded-xl bg-red-50 text-red-400 font-black text-sm hover:bg-red-100 transition-colors ml-1">
-                      ✕
+                    <button
+                      type="button"
+                      onClick={() => setSelectedGroupIndex(null)}
+                      className="w-8 h-8 rounded-full bg-white border border-hairline text-ink flex items-center justify-center hover:bg-surface-soft transition-colors ml-1"
+                      aria-label="Close modal"
+                    >
+                      <CloseIcon className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
                 {/* Product quick-jump pills */}
                 {selectedGroup.rows.length > 1 && (
-                  <div className="flex gap-1.5 mt-3 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
+                  <div
+                    className="flex gap-1.5 mt-3 overflow-x-auto pb-0.5"
+                    style={{ scrollbarWidth: 'none' }}
+                  >
                     {selectedGroup.rows.map((row, idx) => {
                       const edit = orderEdits[row.productId] || {}
                       const isDirty = dirtyIds.has(row.productId)
@@ -647,15 +878,24 @@ export default function Orders() {
                       return (
                         <button
                           key={row.productId}
+                          type="button"
                           onClick={() => scrollToProduct(row.productId)}
-                          className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${isSaved ? 'bg-green-50 text-green-600 border-green-200' :
-                            isDirty ? 'bg-amber-50 text-amber-600 border-amber-200' :
-                              edit.order_yes_no === true ? 'bg-violet-50 text-violet-600 border-violet-200' :
-                                edit.order_yes_no === false ? 'bg-red-50 text-red-400 border-red-200' :
-                                  'bg-slate-50 text-slate-500 border-slate-200'
-                            }`}
+                          className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors border ${
+                            isSaved
+                              ? 'bg-[#f4fbf4] text-[#008a05] border-[#b7e1b9]'
+                              : isDirty
+                                ? 'bg-[#fef8eb] text-[#9a5b00] border-[#f5d896]'
+                                : edit.order_yes_no === true
+                                  ? 'bg-ink text-white border-ink'
+                                  : edit.order_yes_no === false
+                                    ? 'bg-[#fff5f4] text-error border-[#f5c2b8]'
+                                    : 'bg-white text-muted border-hairline hover:border-border-strong'
+                          }`}
                         >
-                          {idx + 1}. {row.productName.length > 14 ? row.productName.slice(0, 13) + '…' : row.productName}
+                          {idx + 1}.{' '}
+                          {row.productName.length > 14
+                            ? row.productName.slice(0, 13) + '...'
+                            : row.productName}
                         </button>
                       )
                     })}
@@ -663,15 +903,16 @@ export default function Orders() {
                 )}
               </div>
 
-              {/* ── SCROLLABLE BODY ── */}
-              <div className="flex-1 overflow-y-auto px-4 sm:px-7 py-4 sm:py-5 bg-slate-50/50 space-y-3">
-                {selectedGroup.rows.map(row => {
+              {/* Scrollable Body */}
+              <div className="flex-1 overflow-y-auto px-4 sm:px-7 py-5 bg-surface-soft space-y-3">
+                {selectedGroup.rows.map((row) => {
                   const edit = orderEdits[row.productId] || {}
                   const isSaved = savedIds.has(row.productId)
                   const isSaving = saving[row.productId]
                   const isDirty = dirtyIds.has(row.productId)
                   const parsedKg = parseQuantityToKg(qtyRaw[row.productId])
-                  const showHint = edit.order_yes_no === true &&
+                  const showHint =
+                    edit.order_yes_no === true &&
                     qtyRaw[row.productId] &&
                     parsedKg !== null &&
                     !/^\d+(\.\d+)?$/.test(String(qtyRaw[row.productId]).trim())
@@ -679,153 +920,183 @@ export default function Orders() {
                   return (
                     <div
                       key={row.productId}
-                      ref={el => { productRefs.current[row.productId] = el }}
-                      className={`bg-white rounded-xl sm:rounded-2xl border p-4 sm:p-5 shadow-sm transition-all ${isSaved ? 'border-green-300 bg-green-50/20' :
-                        isDirty ? 'border-amber-300 bg-amber-50/10' :
-                          'border-slate-200'
-                        }`}
+                      ref={(el) => {
+                        productRefs.current[row.productId] = el
+                      }}
+                      className={`bg-white rounded-card border p-4 sm:p-5 transition-colors ${
+                        isSaved
+                          ? 'border-[#b7e1b9]'
+                          : isDirty
+                            ? 'border-[#f5d896]'
+                            : 'border-hairline'
+                      }`}
                     >
-                      {/* Product name + meta row */}
-                      <div className="flex items-start justify-between gap-2 mb-3">
+                      <div className="flex items-start justify-between gap-3 mb-4">
                         <div>
-                          <p className="text-sm font-black text-slate-800 leading-snug">{row.productName}</p>
+                          <p className="text-[15px] font-semibold text-ink leading-snug">
+                            {row.productName}
+                          </p>
                           {row.matchedWith && (
-                            <p className="text-xs text-slate-400 italic mt-0.5">{row.matchedWith}</p>
+                            <p className="text-xs text-muted italic mt-0.5">{row.matchedWith}</p>
                           )}
-                          {/* Party info in modal card — role based */}
-                          <div className="mt-1">
+                          <div className="mt-1.5">
                             {renderPartyInline(row.partyName, row.partyCode)}
                           </div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <div className="min-w-[110px]">
-                            <input
-                              type="text"
-                              value={row.quantity || ''}
-                              readOnly
-                              className="w-full px-3 py-2 bg-violet-50 border border-violet-100 rounded-xl text-xs font-bold text-violet-700 outline-none"
-                            />
-                          </div>
-                          {isSaved && <span className="text-green-500 text-xs font-black">✓ Saved</span>}
-                          {!isSaved && isDirty && <span className="text-amber-500 text-xs font-bold">● Unsaved</span>}
+                          <input
+                            type="text"
+                            value={row.quantity || ''}
+                            readOnly
+                            className="w-28 px-3 py-1.5 bg-surface-soft border border-hairline-soft rounded-lg text-xs font-medium text-ink outline-none"
+                          />
+                          {isSaved && (
+                            <span className="inline-flex items-center gap-1 text-[#008a05] text-xs font-semibold">
+                              <CheckIcon className="w-3.5 h-3.5" />
+                              Saved
+                            </span>
+                          )}
+                          {!isSaved && isDirty && (
+                            <span className="text-[#9a5b00] text-xs font-medium">Unsaved</span>
+                          )}
                         </div>
                       </div>
 
-                      {/* Controls */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-
-                        {/* Order? */}
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Order?</p>
+                          <p className="text-[11px] font-semibold text-muted mb-1.5">Order?</p>
                           <div className="flex gap-1.5">
-                            <button onClick={() => handleEdit(row.productId, 'order_yes_no', true)}
-                              className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all ${edit.order_yes_no === true
-                                ? 'bg-green-500 text-white shadow-sm'
-                                : 'bg-slate-100 text-slate-500 hover:bg-green-50 hover:text-green-600'
-                                }`}>Yes</button>
-                            <button onClick={() => handleEdit(row.productId, 'order_yes_no', false)}
-                              className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all ${edit.order_yes_no === false
-                                ? 'bg-red-400 text-white shadow-sm'
-                                : 'bg-slate-100 text-slate-500 hover:bg-red-50 hover:text-red-500'
-                                }`}>No</button>
+                            <button
+                              type="button"
+                              onClick={() => handleEdit(row.productId, 'order_yes_no', true)}
+                              className={`flex-1 h-10 rounded-lg text-xs font-medium transition-colors ${
+                                edit.order_yes_no === true
+                                  ? 'bg-[#008a05] text-white'
+                                  : 'bg-surface-soft border border-hairline text-muted hover:text-ink'
+                              }`}
+                            >
+                              Yes
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEdit(row.productId, 'order_yes_no', false)}
+                              className={`flex-1 h-10 rounded-lg text-xs font-medium transition-colors ${
+                                edit.order_yes_no === false
+                                  ? 'bg-error text-white'
+                                  : 'bg-surface-soft border border-hairline text-muted hover:text-ink'
+                              }`}
+                            >
+                              No
+                            </button>
                           </div>
                         </div>
 
-                        {/* Qty */}
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">
+                          <p className="text-[11px] font-semibold text-muted mb-1.5">
                             Qty
                             {showHint && (
-                              <span className="ml-1 text-violet-500 normal-case font-normal">= {parsedKg} kg</span>
+                              <span className="ml-1 text-ink font-normal">= {parsedKg} kg</span>
                             )}
                           </p>
                           {edit.order_yes_no === true ? (
                             <input
                               type="text"
                               value={qtyRaw[row.productId] ?? ''}
-                              onChange={e => handleQtyInput(row.productId, e.target.value)}
-                              className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-400"
+                              onChange={(e) => handleQtyInput(row.productId, e.target.value)}
+                              className="ds-input-compact w-full h-10 font-medium"
                               placeholder="e.g. 2x500gm"
                             />
                           ) : (
-                            <div className="h-[42px] flex items-center text-slate-300 text-sm font-semibold px-1">
+                            <div className="h-10 flex items-center text-muted-soft text-sm px-1">
                               {edit.order_yes_no === false ? '0 kg' : '—'}
                             </div>
                           )}
                         </div>
 
-                        {/* Remarks */}
                         <div className="col-span-2 sm:col-span-1">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Remarks</p>
+                          <p className="text-[11px] font-semibold text-muted mb-1.5">Remarks</p>
                           <input
                             type="text"
                             value={edit.notes || ''}
-                            onChange={e => handleEdit(row.productId, 'notes', e.target.value)}
-                            className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                            onChange={(e) => handleEdit(row.productId, 'notes', e.target.value)}
+                            className="ds-input-compact w-full h-10 text-xs"
                             placeholder="Add remarks..."
                           />
                         </div>
 
-                        {/* Save */}
                         <div className="col-span-2 sm:col-span-1">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Save</p>
+                          <p className="text-[11px] font-semibold text-muted mb-1.5">Save</p>
                           {isSaved ? (
-                            <div className="h-[42px] flex items-center text-green-500 font-black text-sm gap-1">✓ Saved</div>
+                            <div className="h-10 flex items-center text-[#008a05] font-medium text-sm gap-1">
+                              <CheckIcon className="w-4 h-4" />
+                              Saved
+                            </div>
                           ) : (
                             <button
+                              type="button"
                               onClick={() => saveOrder(row.productId)}
                               disabled={isSaving || edit.order_yes_no === null}
-                              className="w-full py-2.5 rounded-lg text-white text-xs font-bold disabled:opacity-40 transition-all hover:opacity-90"
-                              style={{ background: '#7C3AED' }}
+                              className="w-full h-10 rounded-lg bg-rausch hover:bg-rausch-active disabled:bg-rausch-disabled text-white text-xs font-medium transition-colors"
                             >
-                              {isSaving ? 'Saving...' : isDirty ? 'Save ●' : 'Save'}
+                              {isSaving ? 'Saving...' : isDirty ? 'Save changes' : 'Save'}
                             </button>
                           )}
                         </div>
-
                       </div>
                     </div>
                   )
                 })}
               </div>
 
-              {/* ── STICKY FOOTER ── */}
-              <div className="px-4 sm:px-7 py-3 border-t border-slate-100 bg-white shrink-0">
-                <div className="flex items-center gap-3 sm:gap-5 flex-wrap">
+              {/* Sticky Footer */}
+              <div className="px-5 sm:px-7 py-3.5 border-t border-hairline bg-white shrink-0">
+                <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-slate-400">Total Qty</span>
-                    <span className="text-sm font-black text-slate-700">
+                    <span className="text-xs text-muted">Total qty</span>
+                    <span className="text-sm font-semibold text-ink tabular-nums">
                       {modalStats.totalOrderQty > 0 ? `${modalStats.totalOrderQty} kg` : '—'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-slate-400">Conversion</span>
-                    <span className={`text-sm font-black ${parseFloat(modalStats.conversionPct) >= 50 ? 'text-amber-500' : 'text-red-400'}`}>
+                    <span className="text-xs text-muted">Conversion</span>
+                    <span
+                      className={`text-sm font-semibold tabular-nums ${
+                        parseFloat(modalStats.conversionPct) >= 50
+                          ? 'text-[#008a05]'
+                          : modalStats.anyDecided
+                            ? 'text-error'
+                            : 'text-muted'
+                      }`}
+                    >
                       {modalStats.anyDecided ? `${modalStats.conversionPct}%` : '—'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-slate-400">Ordered</span>
-                    <span className="text-sm font-black text-slate-600">
+                    <span className="text-xs text-muted">Ordered</span>
+                    <span className="text-sm font-semibold text-ink tabular-nums">
                       {modalStats.orderedCount}/{selectedGroup.totalSamples}
                     </span>
                   </div>
                   <button
+                    type="button"
                     onClick={() => bulkSaveGroup(selectedGroup)}
                     disabled={bulkSaving || !modalStats.anyDecided}
-                    className="ml-auto px-4 sm:px-5 py-2 rounded-xl text-white text-xs sm:text-sm font-black disabled:opacity-40 transition-all hover:opacity-90 flex items-center gap-2"
-                    style={{ background: '#7C3AED' }}
+                    className="ml-auto px-5 h-10 rounded-lg bg-rausch hover:bg-rausch-active disabled:bg-rausch-disabled text-white text-sm font-medium transition-colors flex items-center gap-2"
                   >
-                    {bulkSaving ? 'Saving all...' : modalStats.hasUnsaved ? 'Save All ●' : 'Save All'}
+                    {bulkSaving
+                      ? 'Saving all...'
+                      : modalStats.hasUnsaved
+                        ? 'Save all changes'
+                        : 'Save all'}
                   </button>
-                  <span className="hidden sm:block text-xs text-slate-300">Esc · ← →</span>
+                  <span className="hidden sm:block text-xs text-muted-soft">
+                    Esc · Left / Right
+                  </span>
                 </div>
               </div>
-
             </div>
           </div>
         )}
-
       </div>
     </Layout>
   )

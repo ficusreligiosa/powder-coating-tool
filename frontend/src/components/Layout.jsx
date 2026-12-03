@@ -1,28 +1,38 @@
-import { useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import {
+  BrandMark,
+  HomeIcon,
+  FlaskIcon,
+  PlusCircleIcon,
+  PackageIcon,
+  SlidersIcon,
+  MenuIcon,
+  CloseIcon,
+} from './Icons'
 
 const menuItems = {
   admin: [
-    { path: '/', label: 'Dashboard', icon: '📊' },
-    { path: '/samples', label: 'Samples', icon: '🧪' },
-    { path: '/samples/add', label: 'Add Sample', icon: '➕' },
-    { path: '/orders', label: 'Orders', icon: '📦' },
-    { path: '/admin', label: 'Admin Panel', icon: '⚙️' },
+    { path: '/', label: 'Dashboard', Icon: HomeIcon },
+    { path: '/samples', label: 'Samples', Icon: FlaskIcon },
+    { path: '/samples/add', label: 'Add Sample', Icon: PlusCircleIcon },
+    { path: '/orders', label: 'Orders', Icon: PackageIcon },
+    { path: '/admin', label: 'Admin', Icon: SlidersIcon },
   ],
   data_entry: [
-    { path: '/', label: 'Dashboard', icon: '📊' },
-    { path: '/samples', label: 'Samples', icon: '🧪' },
-    { path: '/samples/add', label: 'Add Sample', icon: '➕' },
+    { path: '/', label: 'Dashboard', Icon: HomeIcon },
+    { path: '/samples', label: 'Samples', Icon: FlaskIcon },
+    { path: '/samples/add', label: 'Add Sample', Icon: PlusCircleIcon },
   ],
   calculation: [
-    { path: '/', label: 'Dashboard', icon: '📊' },
-    { path: '/samples', label: 'Samples', icon: '🧪' },
-    { path: '/orders', label: 'Orders', icon: '📦' },
+    { path: '/', label: 'Dashboard', Icon: HomeIcon },
+    { path: '/samples', label: 'Samples', Icon: FlaskIcon },
+    { path: '/orders', label: 'Orders', Icon: PackageIcon },
   ],
   salesperson: [
-    { path: '/', label: 'Dashboard', icon: '📊' },
-    { path: '/samples/add', label: 'New Request', icon: '➕' },
-    { path: '/samples', label: 'My Requests', icon: '📋' },
+    { path: '/', label: 'Dashboard', Icon: HomeIcon },
+    { path: '/samples/add', label: 'New Request', Icon: PlusCircleIcon },
+    { path: '/samples', label: 'My Requests', Icon: FlaskIcon },
   ],
 }
 
@@ -31,7 +41,20 @@ export default function Layout({ children }) {
   const location = useLocation()
   const user = JSON.parse(localStorage.getItem('user') || '{}')
   const items = menuItems[user.role] || menuItems.data_entry
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutside)
+    return () => document.removeEventListener('mousedown', handleOutside)
+  }, [])
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -39,125 +62,149 @@ export default function Layout({ children }) {
     navigate('/login')
   }
 
-  const handleNav = (path) => {
-    navigate(path)
-    setSidebarOpen(false)
-  }
-
-  const currentLabel = menuItems[user.role]?.find(i => i.path === location.pathname)?.label || 'Dashboard'
+  const initial = (user.full_name || user.username || 'U').charAt(0).toUpperCase()
+  const roleLabel = user.role ? user.role.replace('_', ' ') : 'Member'
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-
-      {/* Mobile Overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-20 md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Sidebar */}
-      <div className={`fixed top-0 left-0 h-full z-30 flex flex-col transition-transform duration-300 w-64
-        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-        md:translate-x-0 md:w-60`}
-        style={{ background: '#0F172A' }}>
-
-        {/* Logo */}
-        <div className="px-6 py-5 border-b border-slate-700">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, #7C3AED, #059669)' }}>
-                <span className="text-sm">🎨</span>
-              </div>
-              <div>
-                <h1 className="text-white font-semibold text-sm tracking-wide">Surface Paints</h1>
-                <p className="text-slate-400 text-xs">Powder Coating</p>
-              </div>
+    <div className="min-h-screen bg-white text-ink flex flex-col">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 bg-white border-b border-hairline">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-20 flex items-center justify-between gap-4">
+          {/* Left: Brand Wordmark */}
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <BrandMark className="w-8 h-8" />
+            <div className="leading-tight">
+              <span className="block text-[16px] font-semibold tracking-tight text-ink">
+                Surface Paints
+              </span>
+              <span className="hidden sm:block text-[11px] font-medium text-muted">
+                Powder Coating
+              </span>
             </div>
-            {/* Close button mobile */}
+          </Link>
+
+          {/* Center: Product-style Navigation Tabs */}
+          <nav className="hidden md:flex items-center gap-7 h-full" aria-label="Primary">
+            {items.map(({ path, label, Icon }) => {
+              const active = location.pathname === path
+              return (
+                <Link
+                  key={path}
+                  to={path}
+                  className={`relative h-full inline-flex items-center gap-2 text-[15px] transition-colors ${
+                    active
+                      ? 'text-ink font-semibold'
+                      : 'text-muted font-medium hover:text-ink'
+                  }`}
+                >
+                  <Icon className="w-[18px] h-[18px]" />
+                  <span>{label}</span>
+                  {active && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-ink" />
+                  )}
+                </Link>
+              )
+            })}
+          </nav>
+
+          {/* Right: Account Pill + Mobile Drawer Trigger */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((o) => !o)}
+                className="inline-flex items-center gap-3 bg-white border border-hairline rounded-full py-1.5 pl-3.5 pr-1.5 hover:shadow-float transition-shadow"
+                aria-expanded={menuOpen}
+                aria-label="Account menu"
+              >
+                <MenuIcon className="w-4 h-4 text-ink" />
+                <span className="w-8 h-8 rounded-full bg-ink text-white text-xs font-semibold flex items-center justify-center">
+                  {initial}
+                </span>
+              </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 mt-2.5 w-60 bg-white border border-hairline rounded-card shadow-float py-2 z-40">
+                  <div className="px-4 py-3 border-b border-hairline-soft">
+                    <p className="text-sm font-semibold text-ink truncate">
+                      {user.full_name || user.username}
+                    </p>
+                    <p className="text-xs text-muted capitalize mt-0.5">{roleLabel}</p>
+                  </div>
+                  <div className="py-1">
+                    {items.map(({ path, label }) => (
+                      <button
+                        key={path}
+                        type="button"
+                        onClick={() => {
+                          navigate(path)
+                          setMenuOpen(false)
+                        }}
+                        className={`w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-surface-soft ${
+                          location.pathname === path
+                            ? 'font-semibold text-ink'
+                            : 'font-normal text-body'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="border-t border-hairline-soft pt-1 mt-1">
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full text-left px-4 py-2.5 text-sm font-medium text-error hover:bg-surface-soft transition-colors"
+                    >
+                      Log out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <button
-              onClick={() => setSidebarOpen(false)}
-              className="md:hidden text-slate-400 hover:text-white text-xl"
+              type="button"
+              onClick={() => setMobileNavOpen((o) => !o)}
+              className="md:hidden w-10 h-10 rounded-full border border-hairline flex items-center justify-center text-ink hover:bg-surface-soft transition-colors"
+              aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
             >
-              ✕
+              {mobileNavOpen ? <CloseIcon className="w-4 h-4" /> : <MenuIcon className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* User Info */}
-        <div className="px-6 py-4 border-b border-slate-700">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold"
-              style={{ background: 'linear-gradient(135deg, #7C3AED, #059669)' }}>
-              {user.full_name?.charAt(0) || 'U'}
-            </div>
-            <div>
-              <p className="text-slate-200 text-sm font-medium">{user.full_name}</p>
-              <p className="text-slate-500 text-xs capitalize">{user.role?.replace('_', ' ')}</p>
-            </div>
+        {/* Mobile Navigation Sheet */}
+        {mobileNavOpen && (
+          <div className="md:hidden border-t border-hairline-soft bg-white px-4 py-3 space-y-1">
+            {items.map(({ path, label, Icon }) => {
+              const active = location.pathname === path
+              return (
+                <Link
+                  key={path}
+                  to={path}
+                  onClick={() => setMobileNavOpen(false)}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                    active
+                      ? 'bg-surface-soft text-ink font-semibold'
+                      : 'text-muted hover:text-ink hover:bg-surface-soft'
+                  }`}
+                >
+                  <Icon className="w-[18px] h-[18px]" />
+                  <span>{label}</span>
+                </Link>
+              )
+            })}
           </div>
-        </div>
-
-        {/* Menu */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {items.map((item) => (
-            <button
-              key={item.path}
-              onClick={() => handleNav(item.path)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all duration-150 ${
-                location.pathname === item.path
-                  ? 'bg-violet-600 text-white font-medium'
-                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-              }`}
-            >
-              <span className="text-base">{item.icon}</span>
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        {/* Logout */}
-        <div className="px-3 py-4 border-t border-slate-700">
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-400 hover:bg-red-900 hover:text-red-300 transition-all duration-150"
-          >
-            <span>🚪</span>
-            Logout
-          </button>
-        </div>
-      </div>
+        )}
+      </header>
 
       {/* Main Content */}
-      <div className="flex-1 md:ml-60 flex flex-col min-w-0">
-
-        {/* Top Bar */}
-        <div className="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between sticky top-0 z-10 shadow-sm">
-          <div className="flex items-center gap-3">
-            {/* Hamburger */}
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
-            >
-              <div className="w-5 h-0.5 bg-slate-600 mb-1"></div>
-              <div className="w-5 h-0.5 bg-slate-600 mb-1"></div>
-              <div className="w-5 h-0.5 bg-slate-600"></div>
-            </button>
-            <h2 className="text-base font-semibold text-slate-800">{currentLabel}</h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-            <span className="text-xs text-slate-400 hidden sm:block">Online</span>
-          </div>
-        </div>
-
-        {/* Page Content */}
-        <div className="flex-1 overflow-auto p-4 md:p-8">
+      <main className="flex-1">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-9">
           {children}
         </div>
-      </div>
+      </main>
     </div>
   )
 }

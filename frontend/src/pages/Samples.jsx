@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import axios from 'axios'
 import Layout from '../components/Layout'
 import { API } from '../config'
+import { PlusCircleIcon, FlaskIcon } from '../components/Icons'
 
 export default function Samples() {
   const user = JSON.parse(localStorage.getItem('user') || '{}')
@@ -12,50 +14,53 @@ export default function Samples() {
   const [location, setLocation] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
 
-  const fetchSamples = async () => {
-    setLoading(true)
-    try {
-      const token = localStorage.getItem('token')
-      const headers = { Authorization: `Bearer ${token}` }
+  useEffect(() => {
+    let active = true
+    const loadSamples = async () => {
+      try {
+        const token = localStorage.getItem('token')
+        const headers = { Authorization: `Bearer ${token}` }
 
-      let url = `${API}/samples?`
-      if (duration) url += `duration=${duration}&`
-      if (location !== 'all') url += `location=${location}&`
-      if (statusFilter !== 'all') url += `status=${statusFilter}`
-      const res = await axios.get(url, { headers })
-      setSamples(res.data)
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setLoading(false)
+        let url = `${API}/samples?`
+        if (duration) url += `duration=${duration}&`
+        if (location !== 'all') url += `location=${location}&`
+        if (statusFilter !== 'all') url += `status=${statusFilter}`
+        const res = await axios.get(url, { headers })
+        if (active) setSamples(res.data)
+      } catch (err) {
+        console.error(err)
+      } finally {
+        if (active) setLoading(false)
+      }
     }
-  }
-
-  useEffect(() => { fetchSamples() }, [duration, location, statusFilter])
+    loadSamples()
+    return () => {
+      active = false
+    }
+  }, [duration, location, statusFilter])
 
   const renderParty = (sample) => {
     if (user.role === 'data_entry') {
       return (
-        <span className="font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-sm font-semibold">
+        <span className="font-mono bg-surface-soft border border-hairline-soft text-ink px-2.5 py-1 rounded-md text-[13px] font-medium">
           {sample.party_code || '—'}
         </span>
       )
     }
     if (user.role === 'salesperson') {
       return (
-        <span className="text-base font-semibold text-slate-800">
+        <span className="text-sm font-medium text-ink">
           {sample.party_name || '—'}
         </span>
       )
     }
-    // admin + calculation — dono dikhe
     return (
-      <div className="flex flex-col gap-0.5">
-        <span className="text-base font-semibold text-slate-800">
+      <div className="flex flex-col gap-1">
+        <span className="text-sm font-medium text-ink">
           {sample.party_name || '—'}
         </span>
         {sample.party_code && (
-          <span className="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded w-fit">
+          <span className="text-xs font-mono text-muted bg-surface-soft border border-hairline-soft px-2 py-0.5 rounded w-fit">
             {sample.party_code}
           </span>
         )}
@@ -66,79 +71,89 @@ export default function Samples() {
   return (
     <Layout>
       <div className="space-y-6">
-
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">
+            <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">
               {user.role === 'salesperson' ? 'My Requests' : 'Samples'}
             </h1>
-            <p className="text-slate-400 text-sm mt-1">
-              {samples.length} records found
+            <p className="text-sm text-muted mt-1">
+              {samples.length} {samples.length === 1 ? 'record' : 'records'} found
             </p>
           </div>
           {(user.role === 'admin' || user.role === 'data_entry' || user.role === 'salesperson') && (
-            <a
-              href="/samples/add"
-              className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold shadow-sm hover:opacity-90 transition-opacity"
-              style={{ background: '#7C3AED' }}
+            <Link
+              to="/samples/add"
+              className="inline-flex items-center justify-center gap-2 bg-rausch hover:bg-rausch-active text-white text-sm font-medium rounded-full px-5 py-2.5 transition-colors self-start sm:self-auto"
             >
-              + New Request
-            </a>
+              <PlusCircleIcon className="w-4 h-4" />
+              New Request
+            </Link>
           )}
         </div>
 
-        {/* Filters */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <div className="flex flex-wrap items-end gap-6">
-
-            <div>
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+        {/* Pill Filter Bar */}
+        <div className="bg-white border border-hairline rounded-card lg:rounded-full shadow-float px-5 py-3 lg:py-2">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-0">
+            <div className="flex flex-col lg:px-4 lg:border-r lg:border-hairline">
+              <label htmlFor="samples-duration" className="text-[11px] font-semibold text-ink">
                 Duration
               </label>
               <select
+                id="samples-duration"
                 value={duration}
-                onChange={e => setDuration(e.target.value)}
-                className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-slate-50"
+                onChange={(e) => {
+                  setLoading(true)
+                  setDuration(e.target.value)
+                }}
+                className="bg-transparent text-sm text-muted font-normal focus:outline-none cursor-pointer py-0.5 pr-4"
               >
-                <option value="">All Time</option>
-                <option value="1">Last 1 Month</option>
-                <option value="3">Last 3 Months</option>
-                <option value="6">Last 6 Months</option>
-                <option value="12">Last 12 Months</option>
+                <option value="">All time</option>
+                <option value="1">Last 1 month</option>
+                <option value="3">Last 3 months</option>
+                <option value="6">Last 6 months</option>
+                <option value="12">Last 12 months</option>
               </select>
             </div>
 
             {user.role !== 'salesperson' && (
-              <div>
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+              <div className="flex flex-col lg:px-5 lg:border-r lg:border-hairline">
+                <label htmlFor="samples-location" className="text-[11px] font-semibold text-ink">
                   Location
                 </label>
                 <select
+                  id="samples-location"
                   value={location}
-                  onChange={e => setLocation(e.target.value)}
-                  className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-slate-50"
+                  onChange={(e) => {
+                    setLoading(true)
+                    setLocation(e.target.value)
+                  }}
+                  className="bg-transparent text-sm text-muted font-normal focus:outline-none cursor-pointer py-0.5 pr-4"
                 >
-                  <option value="all">All Locations</option>
+                  <option value="all">All locations</option>
                   <option value="mbd">Moradabad</option>
-                  <option value="rest">Other Locations</option>
+                  <option value="rest">Other locations</option>
                 </select>
               </div>
             )}
 
-            <div>
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+            <div className="flex items-center justify-between lg:justify-start gap-3 lg:pl-5 flex-1">
+              <span className="text-[11px] font-semibold text-ink hidden sm:inline">
                 Status
-              </label>
-              <div className="flex gap-1.5">
-                {['all', 'pending', 'completed'].map(s => (
+              </span>
+              <div className="inline-flex items-center gap-1 bg-surface-soft p-1 rounded-full">
+                {['all', 'pending', 'completed'].map((s) => (
                   <button
                     key={s}
-                    onClick={() => setStatusFilter(s)}
-                    className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all capitalize ${
+                    type="button"
+                    onClick={() => {
+                      setLoading(true)
+                      setStatusFilter(s)
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors capitalize ${
                       statusFilter === s
-                        ? 'bg-violet-600 text-white shadow-sm'
-                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                        ? 'bg-ink text-white'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
                     {s === 'all' ? 'All' : s === 'pending' ? 'Pending' : 'Completed'}
@@ -146,98 +161,99 @@ export default function Samples() {
                 ))}
               </div>
             </div>
-
           </div>
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="ds-card overflow-hidden">
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <div className="text-slate-400 text-base">Loading...</div>
+              <p className="text-muted text-sm">Loading samples...</p>
             </div>
           ) : samples.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <span className="text-5xl mb-4">🧪</span>
-              <p className="text-slate-400 text-base">No samples found</p>
+            <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
+              <div className="w-11 h-11 rounded-full bg-surface-strong text-ink flex items-center justify-center mb-3">
+                <FlaskIcon className="w-5 h-5" />
+              </div>
+              <p className="text-sm font-medium text-ink">No samples found</p>
+              <p className="text-sm text-muted mt-1">
+                Try adjusting the duration, location, or status filters.
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b-2 border-slate-100 bg-slate-50">
-                    <th className="text-left px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                  <tr className="border-b border-hairline bg-surface-soft">
+                    <th className="text-left px-6 py-3.5 text-xs font-semibold text-muted">
                       Date
                     </th>
                     {user.role !== 'salesperson' && (
-                      <th className="text-left px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                        Sales Person
+                      <th className="text-left px-6 py-3.5 text-xs font-semibold text-muted">
+                        Sales person
                       </th>
                     )}
-                    <th className="text-left px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                      {user.role === 'data_entry' ? 'Party Code' : 'Party'}
+                    <th className="text-left px-6 py-3.5 text-xs font-semibold text-muted">
+                      {user.role === 'data_entry' ? 'Party code' : 'Party'}
                     </th>
-                    <th className="text-left px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                    <th className="text-left px-6 py-3.5 text-xs font-semibold text-muted">
                       City
                     </th>
-                    <th className="text-left px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                    <th className="text-left px-6 py-3.5 text-xs font-semibold text-muted">
                       Products
                     </th>
-                    <th className="text-left px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                    <th className="text-left px-6 py-3.5 text-xs font-semibold text-muted">
                       Status
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {samples.map(sample => (
-                    <tr key={sample.id} className="hover:bg-violet-50/30 transition-colors">
-
-                      {/* Date */}
-                      <td className="px-6 py-5 text-sm font-medium text-slate-500 whitespace-nowrap">
+                <tbody className="divide-y divide-hairline-soft">
+                  {samples.map((sample) => (
+                    <tr
+                      key={sample.id}
+                      className="hover:bg-surface-soft/70 transition-colors"
+                    >
+                      <td className="px-6 py-4 text-sm text-muted whitespace-nowrap align-top">
                         {new Date(sample.order_received_date).toLocaleDateString('en-IN', {
-                          day: '2-digit', month: 'short', year: 'numeric'
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
                         })}
                       </td>
 
-                      {/* Sales Person */}
                       {user.role !== 'salesperson' && (
-                        <td className="px-6 py-5">
-                          <span className="text-base font-semibold text-slate-800">
+                        <td className="px-6 py-4 align-top">
+                          <span className="text-sm font-medium text-ink">
                             {sample.sales_person_name || '—'}
                           </span>
                         </td>
                       )}
 
-                      {/* Party */}
-                      <td className="px-6 py-5">
-                        {renderParty(sample)}
-                      </td>
+                      <td className="px-6 py-4 align-top">{renderParty(sample)}</td>
 
-                      {/* City */}
-                      <td className="px-6 py-5">
-                        <span className="text-base font-medium text-slate-700">
+                      <td className="px-6 py-4 align-top">
+                        <span className="text-sm text-body">
                           {sample.city_name || '—'}
                         </span>
                       </td>
 
-                      {/* Products */}
-                      <td className="px-6 py-5">
-                        <div className="space-y-3">
+                      <td className="px-6 py-4 align-top">
+                        <div className="space-y-2.5">
                           {sample.products?.map((p, idx) => (
-                            <div key={p.id} className="flex items-start gap-3">
-                              <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-violet-100 text-violet-600 text-xs font-bold flex items-center justify-center">
+                            <div key={p.id} className="flex items-start gap-2.5">
+                              <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-surface-strong text-ink text-[11px] font-semibold flex items-center justify-center">
                                 {idx + 1}
                               </span>
                               <div className="flex flex-col gap-1">
-                                <span className="text-base font-semibold text-slate-800 leading-tight">
+                                <span className="text-sm font-medium text-ink leading-snug">
                                   {p.product_name}
                                 </span>
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-sm bg-violet-50 text-violet-700 border border-violet-100 px-2.5 py-0.5 rounded-lg font-semibold">
+                                  <span className="text-xs bg-surface-soft text-ink border border-hairline-soft px-2 py-0.5 rounded-md font-medium">
                                     {p.quantity}
                                   </span>
                                   {p.matched_with && (
-                                    <span className="text-sm text-slate-400 italic">
+                                    <span className="text-xs text-muted italic">
                                       {p.matched_with}
                                     </span>
                                   )}
@@ -248,17 +264,17 @@ export default function Samples() {
                         </div>
                       </td>
 
-                      {/* Status */}
-                      <td className="px-6 py-5">
-                        <span className={`text-sm px-3 py-1.5 rounded-full font-semibold ${
-                          sample.status === 'completed'
-                            ? 'bg-green-50 text-green-700 border border-green-100'
-                            : 'bg-amber-50 text-amber-600 border border-amber-100'
-                        }`}>
-                          {sample.status === 'completed' ? '✓ Completed' : '⏳ Pending'}
+                      <td className="px-6 py-4 align-top">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${
+                            sample.status === 'completed'
+                              ? 'bg-[#f4fbf4] text-[#008a05] border-[#b7e1b9]'
+                              : 'bg-[#fef8eb] text-[#9a5b00] border-[#f5d896]'
+                          }`}
+                        >
+                          {sample.status === 'completed' ? 'Completed' : 'Pending'}
                         </span>
                       </td>
-
                     </tr>
                   ))}
                 </tbody>
@@ -266,7 +282,6 @@ export default function Samples() {
             </div>
           )}
         </div>
-
       </div>
     </Layout>
   )

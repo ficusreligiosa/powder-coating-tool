@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 import { API } from '../config'
+import { BrandMark } from '../components/Icons'
 
 export default function Login() {
   const [username, setUsername] = useState('')
@@ -22,7 +23,7 @@ export default function Login() {
     try {
       const res = await axios.post(`${API}/auth/login`, {
         username,
-        password
+        password,
       })
       localStorage.setItem('token', res.data.access_token)
       localStorage.setItem('user', JSON.stringify(res.data.user))
@@ -35,58 +36,80 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center"
-      style={{ background: 'linear-gradient(135deg, #1e293b 0%, #6B21A8 50%, #059669 100%)' }}>
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Minimal Header */}
+      <header className="border-b border-hairline">
+        <div className="max-w-[1280px] mx-auto px-6 h-20 flex items-center">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="w-8 h-8" />
+            <span className="text-[16px] font-semibold tracking-tight text-ink">
+              Surface Paints
+            </span>
+          </div>
+        </div>
+      </header>
 
-      <div className="w-full max-w-md">
-        {/* Logo Card */}
-        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
-
-          {/* Header */}
-          <div className="px-8 pt-8 pb-6 text-center"
-            style={{ background: 'linear-gradient(135deg, #6B21A8, #059669)' }}>
-            <div className="w-20 h-20 bg-white rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg">
-              <span className="text-3xl">🎨</span>
-            </div>
-            <h1 className="text-2xl font-bold text-white">Surface Paints</h1>
-            <p className="text-purple-200 text-sm mt-1">Powder Coating Management</p>
+      {/* Centered Login Dialog Card */}
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-[440px] bg-white border border-hairline rounded-card shadow-float overflow-hidden">
+          <div className="px-6 py-5 border-b border-hairline-soft">
+            <h1 className="text-[16px] font-semibold text-ink text-center">
+              Log in to Surface Paints
+            </h1>
           </div>
 
-          {/* Form */}
-          <div className="px-8 py-8">
-            <h2 className="text-xl font-semibold text-gray-800 mb-6">Welcome Back</h2>
+          <div className="p-6 sm:p-7">
+            <h2 className="text-[22px] font-medium tracking-[-0.02em] text-ink mb-1">
+              Welcome back
+            </h2>
+            <p className="text-sm text-muted mb-6">
+              Powder coating sample and order tracking
+            </p>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-4 text-sm">
+              <div
+                role="alert"
+                className="mb-5 px-4 py-3 rounded-lg border border-[#f5c2b8] bg-[#fff5f4] text-error text-sm"
+              >
                 {error}
               </div>
             )}
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="login-username"
+                  className="block text-sm font-medium text-ink mb-1.5"
+                >
                   Username
                 </label>
                 <input
+                  id="login-username"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                  className="ds-input"
                   placeholder="Enter username"
+                  autoComplete="username"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="login-password"
+                  className="block text-sm font-medium text-ink mb-1.5"
+                >
                   Password
                 </label>
                 <input
+                  id="login-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                  className="ds-input"
                   placeholder="Enter password"
+                  autoComplete="current-password"
                   required
                 />
               </div>
@@ -94,19 +117,18 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-lg text-white font-semibold text-base transition-all duration-200 hover:opacity-90 hover:shadow-lg disabled:opacity-50"
-                style={{ background: 'linear-gradient(135deg, #6B21A8, #059669)' }}
+                className="ds-btn-primary w-full mt-2"
               >
-                {loading ? 'Logging in...' : 'Login →'}
+                {loading ? 'Logging in...' : 'Continue'}
               </button>
             </form>
 
-            <p className="text-center text-xs text-gray-400 mt-6">
-              Surface Paints Pvt. Ltd. © 2026
+            <p className="text-center text-[13px] text-muted mt-6">
+              Surface Paints Pvt. Ltd. · 2026
             </p>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

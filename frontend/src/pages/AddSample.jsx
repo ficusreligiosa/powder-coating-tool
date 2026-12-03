@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import Layout from '../components/Layout'
 import { API } from '../config'
+import { CheckIcon } from '../components/Icons'
 
 export default function AddSample() {
   const navigate = useNavigate()
   const token = localStorage.getItem('token')
-  const headers = { Authorization: `Bearer ${token}` }
   const user = JSON.parse(localStorage.getItem('user') || '{}')
 
   const [salespersons, setSalespersons] = useState([])
@@ -33,42 +33,53 @@ export default function AddSample() {
     party_name_direct: '',
     city_id: '',
     salesperson_remark: '',
-    products: [{ product_name: '', quantity: '', matched_with: '' }]
+    products: [{ product_name: '', quantity: '', matched_with: '' }],
   })
 
   useEffect(() => {
     if (user.role === 'admin') {
-      axios.get(`${API}/salespersons`, { headers }).then(r => setSalespersons(r.data))
+      const headers = { Authorization: `Bearer ${token}` }
+      axios.get(`${API}/salespersons`, { headers }).then((r) => setSalespersons(r.data))
     }
-  }, [])
+  }, [token, user.role])
 
   useEffect(() => {
-    if (partySearch.length < 1) { setPartyResults([]); return }
+    if (partySearch.length < 1) {
+      return
+    }
+    const headers = { Authorization: `Bearer ${token}` }
     const timer = setTimeout(async () => {
       try {
         const res = await axios.get(`${API}/parties/search?q=${partySearch}`, { headers })
         setPartyResults(res.data)
-      } catch (err) { console.error(err) }
+      } catch (err) {
+        console.error(err)
+      }
     }, 300)
     return () => clearTimeout(timer)
-  }, [partySearch])
+  }, [partySearch, token])
 
   useEffect(() => {
-    if (citySearch.length < 1) { setCityResults([]); return }
+    if (citySearch.length < 1) {
+      return
+    }
+    const headers = { Authorization: `Bearer ${token}` }
     const timer = setTimeout(async () => {
       try {
         const res = await axios.get(`${API}/cities/search?q=${citySearch}`, { headers })
         setCityResults(res.data)
-      } catch (err) { console.error(err) }
+      } catch (err) {
+        console.error(err)
+      }
     }, 300)
     return () => clearTimeout(timer)
-  }, [citySearch])
+  }, [citySearch, token])
 
   const selectParty = (party) => {
     setSelectedParty(party)
     setPartySearch(party.party_name)
     setPartyResults([])
-    setForm(f => ({ ...f, party_id: party.id, party_name_direct: '' }))
+    setForm((f) => ({ ...f, party_id: party.id, party_name_direct: '' }))
     setShowAddParty(false)
   }
 
@@ -78,54 +89,76 @@ export default function AddSample() {
     setCityResults([])
     if (city.from_db && city.id) {
       setSelectedCity(city)
-      setForm(f => ({ ...f, city_id: city.id }))
+      setForm((f) => ({ ...f, city_id: city.id }))
     } else {
+      const headers = { Authorization: `Bearer ${token}` }
       try {
-        const res = await axios.post(`${API}/cities/add-or-get`, {
-          name: city.name, state: city.state
-        }, { headers })
+        const res = await axios.post(
+          `${API}/cities/add-or-get`,
+          { name: city.name, state: city.state },
+          { headers }
+        )
         setSelectedCity(res.data)
-        setForm(f => ({ ...f, city_id: res.data.id }))
-      } catch (err) { console.error(err) }
+        setForm((f) => ({ ...f, city_id: res.data.id }))
+      } catch (err) {
+        console.error(err)
+      }
     }
   }
 
   const handleAddParty = async () => {
     if (!newParty.party_name) return
     setAddingParty(true)
+    const headers = { Authorization: `Bearer ${token}` }
     try {
-      const res = await axios.post(`${API}/parties`, {
-        party_name: newParty.party_name,
-        phone_number: newParty.phone_number,
-      }, { headers })
+      const res = await axios.post(
+        `${API}/parties`,
+        {
+          party_name: newParty.party_name,
+          phone_number: newParty.phone_number,
+        },
+        { headers }
+      )
       selectParty(res.data)
       setShowAddParty(false)
       setNewParty({ party_name: '', phone_number: '' })
     } catch (err) {
       setError(err.response?.data?.message || 'Error adding party')
-    } finally { setAddingParty(false) }
+    } finally {
+      setAddingParty(false)
+    }
   }
 
   const addProduct = () => {
-    setForm(f => ({ ...f, products: [...f.products, { product_name: '', quantity: '', matched_with: '' }] }))
+    setForm((f) => ({
+      ...f,
+      products: [...f.products, { product_name: '', quantity: '', matched_with: '' }],
+    }))
   }
 
   const removeProduct = (index) => {
-    setForm(f => ({ ...f, products: f.products.filter((_, i) => i !== index) }))
+    setForm((f) => ({
+      ...f,
+      products: f.products.filter((_, i) => i !== index),
+    }))
   }
 
   const updateProduct = (index, field, value) => {
-    setForm(f => ({ ...f, products: f.products.map((p, i) => i === index ? { ...p, [field]: value } : p) }))
+    setForm((f) => ({
+      ...f,
+      products: f.products.map((p, i) => (i === index ? { ...p, [field]: value } : p)),
+    }))
   }
 
   const handleSubmit = async () => {
     setError('')
     setLoading(true)
+    const headers = { Authorization: `Bearer ${token}` }
     try {
       const payload = {
         city_id: form.city_id ? parseInt(form.city_id) : null,
         salesperson_remark: form.salesperson_remark,
-        products: form.products
+        products: form.products,
       }
 
       if (user.role === 'admin') {
@@ -138,50 +171,62 @@ export default function AddSample() {
       if (form.party_id) payload.party_id = form.party_id
       else if (form.party_name_direct) payload.party_name_direct = form.party_name_direct
       else {
-        setError('Party select karo ya party name daalo')
+        setError('Please select a party or enter a party name.')
         setLoading(false)
         return
       }
 
       await axios.post(`${API}/samples`, payload, { headers })
-      setSuccess('Sample request submitted!')
+      setSuccess('Sample request submitted.')
       setTimeout(() => navigate('/samples'), 1500)
     } catch (err) {
       setError(err.response?.data?.message || 'Error adding sample')
-    } finally { setLoading(false) }
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <Layout>
-      <div className="max-w-2xl mx-auto">
-        <div className="mb-5">
-          <h1 className="text-xl font-bold text-slate-800">New Sample Request</h1>
-          <p className="text-slate-400 text-sm mt-0.5">Fill in the sample details below</p>
+      <div className="max-w-[680px] mx-auto">
+        <div className="mb-6">
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">
+            New sample request
+          </h1>
+          <p className="text-sm text-muted mt-1">
+            Enter party, station, and product details below.
+          </p>
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl mb-4 text-sm">{error}</div>
+          <div className="mb-5 px-4 py-3 rounded-lg border border-[#f5c2b8] bg-[#fff5f4] text-error text-sm">
+            {error}
+          </div>
         )}
         {success && (
-          <div className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-xl mb-4 text-sm">{success}</div>
+          <div className="mb-5 flex items-center gap-2 px-4 py-3 rounded-lg border border-[#b7e1b9] bg-[#f4fbf4] text-[#008a05] text-sm font-medium">
+            <CheckIcon className="w-4 h-4 shrink-0" />
+            <span>{success}</span>
+          </div>
         )}
 
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 md:p-6 space-y-5">
-
-          {/* Sales Person — sirf admin ke liye */}
+        <div className="ds-card p-5 sm:p-7 space-y-6">
+          {/* Sales Person — Admin only */}
           {user.role === 'admin' && (
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Sales Person <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-1.5">
+                Sales person <span className="text-error">*</span>
               </label>
               <select
                 value={form.sales_person_id}
-                onChange={e => setForm(f => ({ ...f, sales_person_id: e.target.value }))}
-                className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                onChange={(e) => setForm((f) => ({ ...f, sales_person_id: e.target.value }))}
+                className="ds-input"
               >
                 <option value="">Select sales person...</option>
-                {salespersons.map(s => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
+                {salespersons.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -189,73 +234,88 @@ export default function AddSample() {
 
           {/* Party Search */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              Party <span className="text-red-500">*</span>
+            <label className="block text-sm font-medium text-ink mb-1.5">
+              Party <span className="text-error">*</span>
             </label>
             <div className="relative">
               <input
                 type="text"
                 value={partySearch}
-                onChange={e => {
-                  setPartySearch(e.target.value)
+                onChange={(e) => {
+                  const val = e.target.value
+                  setPartySearch(val)
+                  if (!val) setPartyResults([])
                   setSelectedParty(null)
-                  setForm(f => ({ ...f, party_id: '' }))
+                  setForm((f) => ({ ...f, party_id: '' }))
                   setShowAddParty(false)
                 }}
-                className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="ds-input"
                 placeholder="Search party by name..."
               />
 
-              {partyResults.length > 0 && !selectedParty && (
-                <div className="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden max-h-52 overflow-y-auto">
-                  {partyResults.map(party => (
+              {partySearch.length > 0 && partyResults.length > 0 && !selectedParty && (
+                <div className="absolute z-20 w-full mt-1.5 bg-white border border-hairline rounded-card shadow-float overflow-hidden max-h-56 overflow-y-auto">
+                  {partyResults.map((party) => (
                     <button
                       key={party.id}
+                      type="button"
                       onClick={() => selectParty(party)}
-                      className="w-full text-left px-4 py-3.5 hover:bg-slate-50 transition-colors border-b border-slate-50 last:border-0"
+                      className="w-full text-left px-4 py-3 hover:bg-surface-soft transition-colors border-b border-hairline-soft last:border-0"
                     >
-                      <span className="text-sm font-medium text-slate-800">{party.party_name}</span>
+                      <span className="text-sm font-medium text-ink">{party.party_name}</span>
                       {user.role !== 'salesperson' && (
-                        <span className="text-xs text-slate-400 ml-2 font-mono">{party.party_code}</span>
+                        <span className="text-xs text-muted ml-2 font-mono">
+                          {party.party_code}
+                        </span>
                       )}
                     </button>
                   ))}
                   <button
+                    type="button"
                     onClick={() => {
                       setShowAddParty(true)
-                      setNewParty(p => ({ ...p, party_name: partySearch }))
+                      setNewParty((p) => ({ ...p, party_name: partySearch }))
                       setPartyResults([])
                     }}
-                    className="w-full text-left px-4 py-3.5 hover:bg-violet-50 text-violet-600 text-sm font-medium"
+                    className="w-full text-left px-4 py-3 hover:bg-surface-soft text-rausch text-sm font-medium"
                   >
-                    + Party not found? Add "{partySearch}"
+                    + Add &ldquo;{partySearch}&rdquo; as a new party
                   </button>
                 </div>
               )}
 
               {partySearch.length > 0 && partyResults.length === 0 && !selectedParty && !showAddParty && (
-                <div className="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
+                <div className="absolute z-20 w-full mt-1.5 bg-white border border-hairline rounded-card shadow-float overflow-hidden">
                   <button
+                    type="button"
                     onClick={() => {
                       setShowAddParty(true)
-                      setNewParty(p => ({ ...p, party_name: partySearch }))
+                      setNewParty((p) => ({ ...p, party_name: partySearch }))
                     }}
-                    className="w-full text-left px-4 py-3.5 hover:bg-violet-50 text-violet-600 text-sm font-medium"
+                    className="w-full text-left px-4 py-3 hover:bg-surface-soft text-rausch text-sm font-medium"
                   >
-                    + Party not found? Add "{partySearch}"
+                    + Add &ldquo;{partySearch}&rdquo; as a new party
                   </button>
                 </div>
               )}
             </div>
 
             {selectedParty && (
-              <div className="mt-2 flex items-center gap-2 flex-wrap">
-                <span className="text-xs bg-green-50 text-green-700 px-3 py-1.5 rounded-full font-medium">
-                  ✅ {selectedParty.party_name} {user.role !== 'salesperson' && `(${selectedParty.party_code})`}
+              <div className="mt-2.5 flex items-center gap-3 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 text-xs bg-[#f4fbf4] text-[#008a05] border border-[#b7e1b9] px-3 py-1 rounded-full font-medium">
+                  <CheckIcon className="w-3.5 h-3.5" />
+                  {selectedParty.party_name}{' '}
+                  {user.role !== 'salesperson' && `(${selectedParty.party_code})`}
                 </span>
                 <button
-                  onClick={() => { setSelectedParty(null); setPartySearch(''); setForm(f => ({ ...f, party_id: '' })) }}
-                  className="text-xs text-red-400 hover:text-red-600"
+                  type="button"
+                  onClick={() => {
+                    setSelectedParty(null)
+                    setPartySearch('')
+                    setPartyResults([])
+                    setForm((f) => ({ ...f, party_id: '' }))
+                  }}
+                  className="text-xs font-medium text-ink underline hover:text-muted"
                 >
                   Change
                 </button>
@@ -263,35 +323,36 @@ export default function AddSample() {
             )}
 
             {showAddParty && (
-              <div className="mt-3 p-4 bg-violet-50 rounded-xl border border-violet-100">
-                <p className="text-xs font-semibold text-violet-700 mb-3 uppercase tracking-wider">Add New Party</p>
-                <div className="space-y-2">
+              <div className="mt-3 p-4 bg-surface-soft rounded-card border border-hairline">
+                <p className="text-xs font-semibold text-ink mb-3">Add new party</p>
+                <div className="space-y-3">
                   <input
                     type="text"
                     placeholder="Party Name *"
                     value={newParty.party_name}
-                    onChange={e => setNewParty(p => ({ ...p, party_name: e.target.value }))}
-                    className="w-full px-3 py-3 border border-violet-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white"
+                    onChange={(e) => setNewParty((p) => ({ ...p, party_name: e.target.value }))}
+                    className="ds-input"
                   />
                   <input
                     type="text"
                     placeholder="Phone Number"
                     value={newParty.phone_number}
-                    onChange={e => setNewParty(p => ({ ...p, phone_number: e.target.value }))}
-                    className="w-full px-3 py-3 border border-violet-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white"
+                    onChange={(e) => setNewParty((p) => ({ ...p, phone_number: e.target.value }))}
+                    className="ds-input"
                   />
-                  <div className="flex gap-2">
+                  <div className="flex gap-2.5">
                     <button
+                      type="button"
                       onClick={handleAddParty}
                       disabled={addingParty || !newParty.party_name}
-                      className="flex-1 py-2.5 rounded-lg text-white text-sm font-medium disabled:opacity-50"
-                      style={{ background: '#7C3AED' }}
+                      className="flex-1 h-10 rounded-lg bg-rausch hover:bg-rausch-active text-white text-sm font-medium disabled:bg-rausch-disabled transition-colors"
                     >
                       {addingParty ? 'Adding...' : 'Add Party'}
                     </button>
                     <button
+                      type="button"
                       onClick={() => setShowAddParty(false)}
-                      className="flex-1 py-2.5 rounded-lg text-slate-600 text-sm border border-slate-200 bg-white"
+                      className="flex-1 h-10 rounded-lg text-ink text-sm font-medium border border-ink bg-white hover:bg-surface-soft transition-colors"
                     >
                       Cancel
                     </button>
@@ -304,32 +365,35 @@ export default function AddSample() {
           {/* City Live Search */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Station/City <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-1.5">
+                Station / City <span className="text-error">*</span>
               </label>
               <div className="relative">
                 <input
                   type="text"
                   value={citySearch}
-                  onChange={e => {
-                    setCitySearch(e.target.value)
+                  onChange={(e) => {
+                    const val = e.target.value
+                    setCitySearch(val)
+                    if (!val) setCityResults([])
                     setSelectedCity(null)
                     setSelectedState('')
-                    setForm(f => ({ ...f, city_id: '' }))
+                    setForm((f) => ({ ...f, city_id: '' }))
                   }}
-                  className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="ds-input"
                   placeholder="Search city..."
                 />
-                {cityResults.length > 0 && !selectedCity && (
-                  <div className="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden max-h-48 overflow-y-auto">
+                {citySearch.length > 0 && cityResults.length > 0 && !selectedCity && (
+                  <div className="absolute z-20 w-full mt-1.5 bg-white border border-hairline rounded-card shadow-float overflow-hidden max-h-48 overflow-y-auto">
                     {cityResults.map((city, idx) => (
                       <button
                         key={idx}
+                        type="button"
                         onClick={() => selectCity(city)}
-                        className="w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors border-b border-slate-50 last:border-0"
+                        className="w-full text-left px-4 py-3 hover:bg-surface-soft transition-colors border-b border-hairline-soft last:border-0"
                       >
-                        <span className="text-sm font-medium text-slate-800">{city.name}</span>
-                        <span className="text-xs text-slate-400 ml-2">{city.state}</span>
+                        <span className="text-sm font-medium text-ink">{city.name}</span>
+                        <span className="text-xs text-muted ml-2">{city.state}</span>
                       </button>
                     ))}
                   </div>
@@ -338,52 +402,62 @@ export default function AddSample() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">State</label>
+              <label className="block text-sm font-medium text-ink mb-1.5">State</label>
               <input
                 type="text"
                 value={selectedState}
                 readOnly
-                className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50 text-slate-500"
-                placeholder="Auto-filled..."
+                className="w-full border border-hairline rounded-lg px-3.5 py-3 text-[15px] bg-surface-soft text-muted"
+                placeholder="Auto-filled"
               />
             </div>
           </div>
 
           {/* Remark */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Remark (Optional)</label>
+            <label className="block text-sm font-medium text-ink mb-1.5">
+              Remark (optional)
+            </label>
             <input
               type="text"
               value={form.salesperson_remark}
-              onChange={e => setForm(f => ({ ...f, salesperson_remark: e.target.value }))}
-              className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+              onChange={(e) => setForm((f) => ({ ...f, salesperson_remark: e.target.value }))}
+              className="ds-input"
               placeholder="Any special instructions..."
             />
           </div>
 
           {/* Products */}
-          <div>
+          <div className="pt-2 border-t border-hairline-soft">
             <div className="flex items-center justify-between mb-3">
-              <label className="text-sm font-medium text-slate-700">
-                Products <span className="text-red-500">*</span>
+              <label className="text-sm font-medium text-ink">
+                Products <span className="text-error">*</span>
               </label>
               <button
+                type="button"
                 onClick={addProduct}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-600 rounded-lg text-xs font-medium hover:bg-violet-100"
+                className="text-sm font-medium text-ink underline hover:text-muted transition-colors"
               >
-                <span className="text-base leading-none">+</span> Add Product
+                + Add product
               </button>
             </div>
 
             <div className="space-y-3">
               {form.products.map((product, index) => (
-                <div key={index} className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                <div
+                  key={index}
+                  className="p-4 bg-surface-soft rounded-card border border-hairline-soft"
+                >
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <span className="text-xs font-semibold text-muted">
                       Product {index + 1}
                     </span>
                     {form.products.length > 1 && (
-                      <button onClick={() => removeProduct(index)} className="text-xs text-red-400 hover:text-red-600">
+                      <button
+                        type="button"
+                        onClick={() => removeProduct(index)}
+                        className="text-xs font-medium text-error hover:text-error-hover underline"
+                      >
                         Remove
                       </button>
                     )}
@@ -392,22 +466,22 @@ export default function AddSample() {
                     <input
                       type="text"
                       value={product.product_name}
-                      onChange={e => updateProduct(index, 'product_name', e.target.value)}
-                      className="w-full px-3 py-3 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white"
+                      onChange={(e) => updateProduct(index, 'product_name', e.target.value)}
+                      className="ds-input"
                       placeholder="Product name"
                     />
                     <input
                       type="text"
                       value={product.quantity}
-                      onChange={e => updateProduct(index, 'quantity', e.target.value)}
-                      className="w-full px-3 py-3 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white"
+                      onChange={(e) => updateProduct(index, 'quantity', e.target.value)}
+                      className="ds-input"
                       placeholder="Quantity"
                     />
                     <input
                       type="text"
                       value={product.matched_with}
-                      onChange={e => updateProduct(index, 'matched_with', e.target.value)}
-                      className="w-full px-3 py-3 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white"
+                      onChange={(e) => updateProduct(index, 'matched_with', e.target.value)}
+                      className="ds-input"
                       placeholder="Matched with"
                     />
                   </div>
@@ -417,18 +491,19 @@ export default function AddSample() {
           </div>
 
           {/* Submit */}
-          <div className="flex gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row gap-3 pt-3 border-t border-hairline-soft">
             <button
+              type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="flex-1 py-3 rounded-xl text-white text-sm font-medium disabled:opacity-50"
-              style={{ background: '#7C3AED' }}
+              className="ds-btn-primary flex-1"
             >
-              {loading ? 'Submitting...' : 'Submit Request'}
+              {loading ? 'Submitting...' : 'Submit request'}
             </button>
             <button
+              type="button"
               onClick={() => navigate('/samples')}
-              className="px-6 py-3 rounded-xl text-slate-600 text-sm font-medium border border-slate-200 hover:bg-slate-50"
+              className="ds-btn-secondary"
             >
               Cancel
             </button>

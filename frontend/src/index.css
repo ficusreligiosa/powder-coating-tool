@@ -2,14 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+    background-color: #ffffff;
+    color: #222222;
+    line-height: 1.43;
+  }
 }
 
-body {
-  font-family: 'Inter', 'Segoe UI', sans-serif;
-  background-color: #f8fafc;
-  color: #1e293b;
+@layer components {
+  .ds-input {
+    @apply w-full bg-white text-ink placeholder:text-muted-soft border border-border-strong rounded-lg px-3.5 py-3 text-[15px] transition-colors focus:outline-none focus:border-2 focus:border-ink;
+  }
+
+  .ds-input-compact {
+    @apply bg-white text-ink placeholder:text-muted-soft border border-hairline rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus:border-2 focus:border-ink;
+  }
+
+  .ds-btn-primary {
+    @apply inline-flex items-center justify-center bg-rausch hover:bg-rausch-active active:bg-rausch-active text-white font-medium rounded-lg px-6 h-12 text-base transition-colors disabled:bg-rausch-disabled disabled:cursor-not-allowed;
+  }
+
+  .ds-btn-secondary {
+    @apply inline-flex items-center justify-center bg-white hover:bg-surface-soft text-ink font-medium border border-ink rounded-lg px-5 h-12 text-base transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .ds-card {
+    @apply bg-white border border-hairline rounded-card;
+  }
 }
