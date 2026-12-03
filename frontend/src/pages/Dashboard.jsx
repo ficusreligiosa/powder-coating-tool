@@ -10,7 +10,7 @@ import {
   SlidersIcon,
   CheckIcon,
   MapPinIcon,
-  ChevronRightIcon,
+  ArrowRightIcon,
 } from '../components/Icons'
 
 export default function Dashboard() {
@@ -116,52 +116,34 @@ export default function Dashboard() {
     }
   }
 
-  const stats = [
-    {
-      label: 'Pending samples',
-      value: statsLoading ? '—' : pendingCount,
-      sub: 'Awaiting completion',
-    },
-    {
-      label: 'Orders received',
-      value: statsLoading ? '—' : ordersThisMonth,
-      sub: 'Last 30 days',
-    },
-    {
-      label: 'Conversion rate',
-      value: statsLoading ? '—' : conversionRate !== null ? `${conversionRate}%` : '—',
-      sub: 'Last 30 days',
-    },
-  ]
-
   const actions = [
     {
       label: 'New Request',
       to: '/samples/add',
       Icon: PlusCircleIcon,
       roles: ['data_entry', 'admin', 'salesperson'],
-      desc: 'Log a new powder coating sample request for a party.',
+      desc: 'Log a new powder coating sample request.',
     },
     {
       label: 'Samples',
       to: '/samples',
       Icon: FlaskIcon,
       roles: ['data_entry', 'calculation', 'admin', 'salesperson'],
-      desc: 'Filter and review all submitted samples by date or city.',
+      desc: 'Review sample history across stations and durations.',
     },
     {
       label: 'Orders',
       to: '/orders',
       Icon: PackageIcon,
       roles: ['calculation', 'admin'],
-      desc: 'Record order confirmations, kg quantities, and conversion.',
+      desc: 'Confirm conversions and record order kg quantities.',
     },
     {
       label: 'Admin',
       to: '/admin',
       Icon: SlidersIcon,
       roles: ['admin'],
-      desc: 'Manage team members, parties, stations, and CSV imports.',
+      desc: 'Manage users, parties, cities, and CSV imports.',
     },
   ].filter((a) => a.roles.includes(user.role))
 
@@ -170,133 +152,156 @@ export default function Dashboard() {
 
   return (
     <Layout fullBleed>
-      {/* Tile 1: Dark Overview Tile (#272729) */}
-      <section className="bg-apple-tile-1 text-white py-14 sm:py-20">
-        <div className="max-w-[1024px] mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto">
-            <h1 className="text-[34px] sm:text-[40px] font-semibold leading-[1.1] tracking-[-0.01em] text-white">
-              Welcome, {user.full_name?.split(' ')[0] || user.username}.
+      {/* Band 1: Dark Cinema Hero + Spec / Race Position Telemetry */}
+      <section
+        className="text-white py-16 sm:py-24 border-b border-ferrari-elevated"
+        style={{ background: 'linear-gradient(180deg, #2a2a2a 0%, #181818 65%)' }}
+      >
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-3xl">
+            <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-4">
+              Live Telemetry · Surface Paints
+            </p>
+            <h1 className="text-[40px] sm:text-[56px] font-medium leading-[1.1] tracking-[-1.12px] text-white">
+              Welcome back, {user.full_name?.split(' ')[0] || user.username}
             </h1>
-            <p className="text-[21px] sm:text-[24px] font-light leading-[1.35] text-apple-body-muted mt-3">
-              Powder coating sample requests and conversions at a glance.
+            <p className="text-[16px] font-medium leading-[1.4] tracking-[0.08px] text-ferrari-body mt-4 max-w-xl">
+              Track sample dispatches, completion queues, and party order conversion across every
+              territory.
             </p>
 
-            <div className="flex items-center justify-center gap-4 flex-wrap mt-7">
+            <div className="flex flex-wrap items-center gap-4 mt-8">
               {canAdd && (
-                <Link to="/samples/add" className="apple-btn-primary">
-                  New sample request
+                <Link to="/samples/add" className="ferrari-btn-primary">
+                  New Sample Request
                 </Link>
               )}
-              <Link
-                to="/samples"
-                className="inline-flex items-center gap-1 text-[17px] tracking-[-0.374px] text-apple-sky hover:underline"
-              >
-                <span>Browse all samples</span>
-                <ChevronRightIcon className="w-4 h-4" />
+              <Link to="/samples" className="ferrari-btn-outline-dark">
+                Browse Samples
               </Link>
             </div>
           </div>
 
-          {/* 3-Column Dark Tile Metrics (micro-step #2a2a2c) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12">
-            {stats.map((stat) => (
-              <div
-                key={stat.label}
-                className="bg-apple-tile-2 px-6 py-6 text-center sm:text-left"
-              >
-                <p className="text-[14px] tracking-[-0.224px] text-apple-body-muted">
-                  {stat.label}
-                </p>
-                <p className="text-[40px] font-semibold leading-[1.1] tracking-[-0.02em] text-white mt-2 tabular-nums">
-                  {stat.value}
-                </p>
-                <p className="text-[12px] tracking-[-0.12px] text-apple-ink-48 mt-2">
-                  {stat.sub}
-                </p>
-              </div>
-            ))}
+          {/* Spec & Race-Position Telemetry Strip */}
+          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-ferrari-elevated mt-16 pt-6 gap-8 md:gap-0">
+            <div className="md:pr-8 md:border-r md:border-ferrari-elevated py-4">
+              <p className="text-[56px] sm:text-[72px] font-bold leading-none tracking-[-1.6px] text-ferrari-red tabular-nums">
+                {statsLoading ? '—' : pendingCount}
+              </p>
+              <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-white mt-4">
+                Pending Samples
+              </p>
+              <p className="text-[13px] text-ferrari-body mt-1">Awaiting completion</p>
+            </div>
+
+            <div className="md:px-8 md:border-r md:border-ferrari-elevated py-4">
+              <p className="text-[56px] sm:text-[72px] font-bold leading-none tracking-[-1.6px] text-white tabular-nums">
+                {statsLoading ? '—' : ordersThisMonth}
+              </p>
+              <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-white mt-4">
+                Orders Received
+              </p>
+              <p className="text-[13px] text-ferrari-body mt-1">Last 30 days</p>
+            </div>
+
+            <div className="md:pl-8 py-4">
+              <p className="text-[56px] sm:text-[72px] font-bold leading-none tracking-[-1.6px] text-white tabular-nums">
+                {statsLoading ? '—' : conversionRate !== null ? `${conversionRate}%` : '—'}
+              </p>
+              <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-white mt-4">
+                Conversion Rate
+              </p>
+              <p className="text-[13px] text-ferrari-body mt-1">Last 30 days</p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Tile 2: Parchment Workspace Cards (#f5f5f7) */}
-      <section className="bg-apple-parchment py-14 sm:py-20">
-        <div className="max-w-[1024px] mx-auto px-4 sm:px-6">
-          <h2 className="text-[30px] sm:text-[34px] font-semibold leading-[1.2] tracking-[-0.374px] text-apple-ink mb-8">
-            Workspace.
-          </h2>
+      {/* Band 2: Dark Elevated Workspace Modules (#303030 driver-card style) */}
+      <section className="bg-ferrari-canvas py-16 sm:py-20">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-2">
+                Departments
+              </p>
+              <h2 className="text-[32px] sm:text-[36px] font-medium leading-[1.2] tracking-[-0.36px] text-white">
+                Workspace Modules
+              </h2>
+            </div>
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {actions.map(({ label, to, Icon, desc }) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {actions.map(({ label, to, Icon, desc }, idx) => (
               <Link
                 key={label}
                 to={to}
-                className="apple-utility-card p-6 flex flex-col justify-between gap-6 transition-transform active:scale-[0.98] group"
+                className="bg-ferrari-elevated border border-ferrari-elevated hover:border-white p-6 flex flex-col justify-between gap-8 transition-colors group"
               >
-                <div className="space-y-4">
-                  <div className="w-10 h-10 rounded-full bg-apple-parchment text-apple-ink flex items-center justify-center">
-                    <Icon className="w-5 h-5" />
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body">
+                      0{idx + 1}
+                    </span>
+                    <Icon className="w-5 h-5 text-white" />
                   </div>
-                  <div>
-                    <h3 className="text-[17px] font-semibold leading-[1.24] tracking-[-0.374px] text-apple-ink">
-                      {label}
-                    </h3>
-                    <p className="text-[14px] leading-[1.43] tracking-[-0.224px] text-apple-ink-48 mt-1.5">
-                      {desc}
-                    </p>
-                  </div>
+                  <h3 className="text-[18px] font-bold leading-[1.2] text-white">{label}</h3>
+                  <p className="text-[14px] leading-[1.5] text-ferrari-body mt-2">{desc}</p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[14px] tracking-[-0.224px] text-apple-blue group-hover:underline">
+
+                <div className="flex items-center gap-2 text-[12px] font-bold tracking-[1.4px] uppercase text-white group-hover:text-ferrari-red transition-colors">
                   <span>Open</span>
-                  <ChevronRightIcon className="w-3.5 h-3.5" />
-                </span>
+                  <ArrowRightIcon className="w-4 h-4" />
+                </div>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Tile 3: Pure White Pending Queue (#ffffff) — Data Entry / Admin */}
+      {/* Band 3: White Editorial Light Band — Pending Queue (Data Entry / Admin) */}
       {(user.role === 'data_entry' || user.role === 'admin') && (
-        <section className="bg-white py-14 sm:py-20">
-          <div className="max-w-[1024px] mx-auto px-4 sm:px-6">
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-8">
-              <h2 className="text-[30px] sm:text-[34px] font-semibold leading-[1.2] tracking-[-0.374px] text-apple-ink">
-                Pending queue.
-              </h2>
-              <span className="text-[14px] tracking-[-0.224px] text-apple-ink-48">
-                {pendingSamples.length}{' '}
-                {pendingSamples.length === 1 ? 'sample waiting' : 'samples waiting'}
+        <section className="bg-white text-ferrari-canvas py-16 sm:py-24">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-ferrari-light-hairline mb-8">
+              <div>
+                <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-2">
+                  Dispatch Queue
+                </p>
+                <h2 className="text-[32px] sm:text-[36px] font-medium leading-[1.2] tracking-[-0.36px] text-ferrari-canvas">
+                  Pending Samples
+                </h2>
+              </div>
+              <span className="ferrari-badge-pill">
+                {pendingSamples.length} {pendingSamples.length === 1 ? 'Sample' : 'Samples'}
               </span>
             </div>
 
             {success && (
-              <div className="mb-6 flex items-center gap-2 px-4 py-3 rounded-sm border border-[#248a3d]/30 bg-[#f2fbf4] text-[#1a7431] text-[14px]">
+              <div className="mb-6 flex items-center gap-2.5 px-4 py-3 border border-ferrari-success bg-ferrari-success/5 text-ferrari-success text-[14px] font-medium">
                 <CheckIcon className="w-4 h-4 shrink-0" />
                 <span>{success}</span>
               </div>
             )}
 
             {pendingSamples.length === 0 ? (
-              <div className="apple-utility-card p-10 text-center bg-apple-parchment border-apple-hairline">
-                <p className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
-                  All caught up.
-                </p>
-                <p className="text-[14px] tracking-[-0.224px] text-apple-ink-48 mt-1">
-                  There are no pending samples waiting for completion.
+              <div className="border border-ferrari-light-hairline bg-ferrari-light-soft p-12 text-center">
+                <p className="text-[18px] font-bold text-ferrari-canvas">Queue Clear</p>
+                <p className="text-[14px] text-ferrari-muted mt-1">
+                  All submitted sample requests have been completed.
                 </p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-ferrari-light-hairline border-t border-b border-ferrari-light-hairline">
                 {pendingSamples.map((sample) => (
-                  <div key={sample.id} className="apple-utility-card p-6">
+                  <div key={sample.id} className="py-6">
                     <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3 flex-wrap mb-2">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] bg-apple-parchment text-apple-ink-80 border border-apple-hairline">
+                          <span className="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-semibold tracking-[1.1px] uppercase bg-ferrari-red text-white">
                             Pending
                           </span>
-                          <span className="text-[12px] tracking-[-0.12px] text-apple-ink-48">
+                          <span className="text-[12px] text-ferrari-muted">
                             {new Date(sample.order_received_date).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
@@ -306,11 +311,11 @@ export default function Dashboard() {
                         </div>
 
                         <div className="flex items-center gap-3 flex-wrap">
-                          <p className="text-[17px] font-semibold tracking-[-0.374px] text-apple-ink">
+                          <p className="text-[18px] font-bold text-ferrari-canvas">
                             {sample.sales_person_name || '—'}
                           </p>
                           {sample.city_name && sample.city_name !== '—' && (
-                            <span className="inline-flex items-center gap-1 text-[12px] text-apple-ink-80 bg-apple-parchment px-2.5 py-0.5 rounded-full">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-canvas bg-ferrari-light-strong px-2.5 py-1">
                               <MapPinIcon className="w-3 h-3" />
                               {sample.city_name}
                             </span>
@@ -321,15 +326,15 @@ export default function Dashboard() {
                           {sample.products?.map((p) => (
                             <span
                               key={p.id}
-                              className="text-[14px] tracking-[-0.224px] bg-apple-parchment text-apple-ink px-3 py-1 rounded-full"
+                              className="text-[13px] bg-ferrari-light-soft border border-ferrari-light-hairline text-ferrari-canvas px-3 py-1"
                             >
-                              {p.product_name} · {p.quantity}
+                              {p.product_name} · <strong>{p.quantity}</strong>
                             </span>
                           ))}
                         </div>
 
                         {sample.salesperson_remark && (
-                          <p className="text-[14px] leading-[1.43] tracking-[-0.224px] text-apple-ink-80 mt-3 border-l-2 border-apple-hairline pl-3">
+                          <p className="text-[13px] text-ferrari-muted mt-3 border-l-2 border-ferrari-red pl-3">
                             {sample.salesperson_remark}
                           </p>
                         )}
@@ -337,12 +342,12 @@ export default function Dashboard() {
                         <div className="mt-4">
                           <input
                             type="text"
-                            placeholder="Add remark (optional)..."
+                            placeholder="Add completion remark (optional)..."
                             value={remark[sample.id] || ''}
                             onChange={(e) =>
                               setRemark((r) => ({ ...r, [sample.id]: e.target.value }))
                             }
-                            className="apple-input-compact w-full max-w-sm"
+                            className="ferrari-input-light-compact w-full max-w-sm"
                           />
                         </div>
                       </div>
@@ -351,9 +356,9 @@ export default function Dashboard() {
                         type="button"
                         onClick={() => markComplete(sample.id)}
                         disabled={completing === sample.id}
-                        className="apple-btn-primary shrink-0 self-start"
+                        className="ferrari-btn-primary shrink-0 self-start"
                       >
-                        {completing === sample.id ? 'Marking...' : 'Mark complete'}
+                        {completing === sample.id ? 'Updating...' : 'Mark Complete'}
                       </button>
                     </div>
                   </div>
@@ -363,14 +368,6 @@ export default function Dashboard() {
           </div>
         </section>
       )}
-
-      {/* Apple Parchment Footer */}
-      <footer className="bg-apple-parchment border-t border-apple-hairline py-8">
-        <div className="max-w-[1024px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] tracking-[-0.12px] text-apple-ink-48">
-          <span>Surface Paints Pvt. Ltd. · Powder Coating Sample Management</span>
-          <span>Copyright 2026</span>
-        </div>
-      </footer>
     </Layout>
   )
 }

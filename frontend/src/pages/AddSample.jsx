@@ -184,333 +184,339 @@ export default function AddSample() {
 
   return (
     <Layout>
-      <div className="max-w-[700px] mx-auto">
-        <div className="mb-7">
-          <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.374px] text-apple-ink">
-            New sample request.
+      <div className="max-w-[740px] mx-auto">
+        <div className="mb-8 pb-6 border-b border-ferrari-elevated">
+          <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-2">
+            Sample Dispatch
+          </p>
+          <h1 className="text-[36px] font-medium leading-[1.2] tracking-[-0.36px] text-white">
+            New Sample Request
           </h1>
-          <p className="text-[17px] tracking-[-0.374px] text-apple-ink-48 mt-1.5">
-            Enter party, station, and product details below.
+          <p className="text-[14px] text-ferrari-body mt-1">
+            Specify party, station, and powder coating formulations.
           </p>
         </div>
 
         {error && (
-          <div className="mb-5 px-4 py-3 rounded-sm border border-[#e00b41]/30 bg-[#fff5f5] text-[#c13515] text-[14px]">
+          <div className="mb-5 px-4 py-3 border border-ferrari-warning bg-ferrari-red/10 text-white text-[13px]">
             {error}
           </div>
         )}
         {success && (
-          <div className="mb-5 flex items-center gap-2 px-4 py-3 rounded-sm border border-[#248a3d]/30 bg-[#f2fbf4] text-[#1a7431] text-[14px]">
-            <CheckIcon className="w-4 h-4 shrink-0" />
+          <div className="mb-5 flex items-center gap-2 px-4 py-3 border border-ferrari-success bg-ferrari-success/10 text-white text-[13px]">
+            <CheckIcon className="w-4 h-4 text-ferrari-success shrink-0" />
             <span>{success}</span>
           </div>
         )}
 
-        <div className="apple-utility-card p-6 sm:p-8 space-y-6">
-          {user.role === 'admin' && (
-            <div>
-              <label className="block text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-1.5">
-                Sales person <span className="text-apple-blue">*</span>
-              </label>
-              <select
-                value={form.sales_person_id}
-                onChange={(e) => setForm((f) => ({ ...f, sales_person_id: e.target.value }))}
-                className="apple-input"
-              >
-                <option value="">Select sales person...</option>
-                {salespersons.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {/* Party Search */}
-          <div>
-            <label className="block text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-1.5">
-              Party <span className="text-apple-blue">*</span>
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                value={partySearch}
-                onChange={(e) => {
-                  const val = e.target.value
-                  setPartySearch(val)
-                  if (!val) setPartyResults([])
-                  setSelectedParty(null)
-                  setForm((f) => ({ ...f, party_id: '' }))
-                  setShowAddParty(false)
-                }}
-                className="apple-input"
-                placeholder="Search party by name..."
-              />
-
-              {partySearch.length > 0 && partyResults.length > 0 && !selectedParty && (
-                <div className="absolute z-20 w-full mt-1.5 bg-white border border-apple-hairline rounded-md overflow-hidden max-h-56 overflow-y-auto">
-                  {partyResults.map((party) => (
-                    <button
-                      key={party.id}
-                      type="button"
-                      onClick={() => selectParty(party)}
-                      className="w-full text-left px-4 py-3 hover:bg-apple-parchment transition-colors border-b border-apple-divider-soft last:border-0"
-                    >
-                      <span className="text-[14px] font-semibold text-apple-ink">
-                        {party.party_name}
-                      </span>
-                      {user.role !== 'salesperson' && (
-                        <span className="text-[12px] text-apple-ink-48 ml-2 font-mono">
-                          {party.party_code}
-                        </span>
-                      )}
-                    </button>
+        <div className="bg-ferrari-canvas border border-ferrari-elevated">
+          <div className="h-[3px] bg-ferrari-red w-full" />
+          <div className="p-6 sm:p-8 space-y-6">
+            {user.role === 'admin' && (
+              <div>
+                <label className="block text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body mb-2">
+                  Sales Person <span className="text-ferrari-red">*</span>
+                </label>
+                <select
+                  value={form.sales_person_id}
+                  onChange={(e) => setForm((f) => ({ ...f, sales_person_id: e.target.value }))}
+                  className="ferrari-input-dark"
+                >
+                  <option value="">Select sales person...</option>
+                  {salespersons.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAddParty(true)
-                      setNewParty((p) => ({ ...p, party_name: partySearch }))
-                      setPartyResults([])
-                    }}
-                    className="w-full text-left px-4 py-3 hover:bg-apple-parchment text-apple-blue text-[14px]"
-                  >
-                    + Add &ldquo;{partySearch}&rdquo; as a new party
-                  </button>
-                </div>
-              )}
+                </select>
+              </div>
+            )}
 
-              {partySearch.length > 0 &&
-                partyResults.length === 0 &&
-                !selectedParty &&
-                !showAddParty && (
-                  <div className="absolute z-20 w-full mt-1.5 bg-white border border-apple-hairline rounded-md overflow-hidden">
+            {/* Party Search */}
+            <div>
+              <label className="block text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body mb-2">
+                Party <span className="text-ferrari-red">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={partySearch}
+                  onChange={(e) => {
+                    const val = e.target.value
+                    setPartySearch(val)
+                    if (!val) setPartyResults([])
+                    setSelectedParty(null)
+                    setForm((f) => ({ ...f, party_id: '' }))
+                    setShowAddParty(false)
+                  }}
+                  className="ferrari-input-dark"
+                  placeholder="Search party by name..."
+                />
+
+                {partySearch.length > 0 && partyResults.length > 0 && !selectedParty && (
+                  <div className="absolute z-20 w-full mt-1 bg-ferrari-canvas border border-ferrari-elevated shadow-ferrari overflow-hidden max-h-56 overflow-y-auto">
+                    {partyResults.map((party) => (
+                      <button
+                        key={party.id}
+                        type="button"
+                        onClick={() => selectParty(party)}
+                        className="w-full text-left px-4 py-3 hover:bg-ferrari-elevated transition-colors border-b border-ferrari-elevated last:border-0"
+                      >
+                        <span className="text-[14px] font-bold text-white">
+                          {party.party_name}
+                        </span>
+                        {user.role !== 'salesperson' && (
+                          <span className="text-[12px] text-ferrari-body ml-2 font-mono">
+                            {party.party_code}
+                          </span>
+                        )}
+                      </button>
+                    ))}
                     <button
                       type="button"
                       onClick={() => {
                         setShowAddParty(true)
                         setNewParty((p) => ({ ...p, party_name: partySearch }))
+                        setPartyResults([])
                       }}
-                      className="w-full text-left px-4 py-3 hover:bg-apple-parchment text-apple-blue text-[14px]"
+                      className="w-full text-left px-4 py-3 hover:bg-ferrari-elevated text-ferrari-red text-[12px] font-bold tracking-[1.1px] uppercase"
                     >
-                      + Add &ldquo;{partySearch}&rdquo; as a new party
+                      + Party not found? Add &ldquo;{partySearch}&rdquo;
                     </button>
                   </div>
                 )}
-            </div>
 
-            {selectedParty && (
-              <div className="mt-2.5 flex items-center gap-3 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 text-[12px] bg-[#eef8f0] text-[#1a7431] px-3 py-1 rounded-full">
-                  <CheckIcon className="w-3.5 h-3.5" />
-                  {selectedParty.party_name}{' '}
-                  {user.role !== 'salesperson' && `(${selectedParty.party_code})`}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedParty(null)
-                    setPartySearch('')
-                    setPartyResults([])
-                    setForm((f) => ({ ...f, party_id: '' }))
-                  }}
-                  className="text-[12px] text-apple-blue hover:underline"
-                >
-                  Change
-                </button>
+                {partySearch.length > 0 &&
+                  partyResults.length === 0 &&
+                  !selectedParty &&
+                  !showAddParty && (
+                    <div className="absolute z-20 w-full mt-1 bg-ferrari-canvas border border-ferrari-elevated shadow-ferrari overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAddParty(true)
+                          setNewParty((p) => ({ ...p, party_name: partySearch }))
+                        }}
+                        className="w-full text-left px-4 py-3 hover:bg-ferrari-elevated text-ferrari-red text-[12px] font-bold tracking-[1.1px] uppercase"
+                      >
+                        + Party not found? Add &ldquo;{partySearch}&rdquo;
+                      </button>
+                    </div>
+                  )}
               </div>
-            )}
 
-            {showAddParty && (
-              <div className="mt-3 p-4 bg-apple-parchment rounded-md border border-apple-hairline">
-                <p className="text-[12px] font-semibold text-apple-ink mb-3">Add new party</p>
-                <div className="space-y-3">
-                  <input
-                    type="text"
-                    placeholder="Party Name *"
-                    value={newParty.party_name}
-                    onChange={(e) => setNewParty((p) => ({ ...p, party_name: e.target.value }))}
-                    className="apple-input"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Phone Number"
-                    value={newParty.phone_number}
-                    onChange={(e) => setNewParty((p) => ({ ...p, phone_number: e.target.value }))}
-                    className="apple-input"
-                  />
-                  <div className="flex gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handleAddParty}
-                      disabled={addingParty || !newParty.party_name}
-                      className="apple-btn-primary flex-1"
-                    >
-                      {addingParty ? 'Adding...' : 'Add Party'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowAddParty(false)}
-                      className="apple-btn-pearl flex-1"
-                    >
-                      Cancel
-                    </button>
+              {selectedParty && (
+                <div className="mt-3 flex items-center gap-3 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[1.1px] uppercase bg-ferrari-success text-white px-3 py-1 rounded-full">
+                    <CheckIcon className="w-3.5 h-3.5" />
+                    {selectedParty.party_name}{' '}
+                    {user.role !== 'salesperson' && `(${selectedParty.party_code})`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedParty(null)
+                      setPartySearch('')
+                      setPartyResults([])
+                      setForm((f) => ({ ...f, party_id: '' }))
+                    }}
+                    className="text-[11px] font-bold tracking-[1.1px] uppercase text-ferrari-body hover:text-white underline"
+                  >
+                    Change
+                  </button>
+                </div>
+              )}
+
+              {showAddParty && (
+                <div className="mt-3 p-5 bg-ferrari-elevated/50 border border-ferrari-elevated">
+                  <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-3">
+                    Add New Party
+                  </p>
+                  <div className="space-y-3">
+                    <input
+                      type="text"
+                      placeholder="Party Name *"
+                      value={newParty.party_name}
+                      onChange={(e) => setNewParty((p) => ({ ...p, party_name: e.target.value }))}
+                      className="ferrari-input-dark"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Phone Number"
+                      value={newParty.phone_number}
+                      onChange={(e) => setNewParty((p) => ({ ...p, phone_number: e.target.value }))}
+                      className="ferrari-input-dark"
+                    />
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={handleAddParty}
+                        disabled={addingParty || !newParty.party_name}
+                        className="ferrari-btn-primary flex-1"
+                      >
+                        {addingParty ? 'Adding...' : 'Add Party'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowAddParty(false)}
+                        className="ferrari-btn-outline-dark flex-1"
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
 
-          {/* City Live Search */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-1.5">
-                Station / City <span className="text-apple-blue">*</span>
-              </label>
-              <div className="relative">
+            {/* City Live Search */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body mb-2">
+                  Station / City <span className="text-ferrari-red">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={citySearch}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      setCitySearch(val)
+                      if (!val) setCityResults([])
+                      setSelectedCity(null)
+                      setSelectedState('')
+                      setForm((f) => ({ ...f, city_id: '' }))
+                    }}
+                    className="ferrari-input-dark"
+                    placeholder="Search city..."
+                  />
+                  {citySearch.length > 0 && cityResults.length > 0 && !selectedCity && (
+                    <div className="absolute z-20 w-full mt-1 bg-ferrari-canvas border border-ferrari-elevated shadow-ferrari overflow-hidden max-h-48 overflow-y-auto">
+                      {cityResults.map((city, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => selectCity(city)}
+                          className="w-full text-left px-4 py-3 hover:bg-ferrari-elevated transition-colors border-b border-ferrari-elevated last:border-0"
+                        >
+                          <span className="text-[14px] font-bold text-white">{city.name}</span>
+                          <span className="text-[12px] text-ferrari-body ml-2">{city.state}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body mb-2">
+                  State
+                </label>
                 <input
                   type="text"
-                  value={citySearch}
-                  onChange={(e) => {
-                    const val = e.target.value
-                    setCitySearch(val)
-                    if (!val) setCityResults([])
-                    setSelectedCity(null)
-                    setSelectedState('')
-                    setForm((f) => ({ ...f, city_id: '' }))
-                  }}
-                  className="apple-input"
-                  placeholder="Search city..."
+                  value={selectedState}
+                  readOnly
+                  className="w-full bg-ferrari-elevated/40 border border-ferrari-elevated rounded-[4px] px-4 h-12 text-[14px] text-ferrari-body"
+                  placeholder="Auto-filled"
                 />
-                {citySearch.length > 0 && cityResults.length > 0 && !selectedCity && (
-                  <div className="absolute z-20 w-full mt-1.5 bg-white border border-apple-hairline rounded-md overflow-hidden max-h-48 overflow-y-auto">
-                    {cityResults.map((city, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => selectCity(city)}
-                        className="w-full text-left px-4 py-3 hover:bg-apple-parchment transition-colors border-b border-apple-divider-soft last:border-0"
-                      >
-                        <span className="text-[14px] font-semibold text-apple-ink">
-                          {city.name}
-                        </span>
-                        <span className="text-[12px] text-apple-ink-48 ml-2">{city.state}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
             </div>
 
+            {/* Remark */}
             <div>
-              <label className="block text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-1.5">
-                State
+              <label className="block text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body mb-2">
+                Remark (Optional)
               </label>
               <input
                 type="text"
-                value={selectedState}
-                readOnly
-                className="w-full border border-apple-hairline rounded-sm px-3.5 py-3 text-[15px] bg-apple-parchment text-apple-ink-48"
-                placeholder="Auto-filled"
+                value={form.salesperson_remark}
+                onChange={(e) => setForm((f) => ({ ...f, salesperson_remark: e.target.value }))}
+                className="ferrari-input-dark"
+                placeholder="Any special instructions..."
               />
             </div>
-          </div>
 
-          {/* Remark */}
-          <div>
-            <label className="block text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-1.5">
-              Remark (optional)
-            </label>
-            <input
-              type="text"
-              value={form.salesperson_remark}
-              onChange={(e) => setForm((f) => ({ ...f, salesperson_remark: e.target.value }))}
-              className="apple-input"
-              placeholder="Any special instructions..."
-            />
-          </div>
+            {/* Products */}
+            <div className="pt-4 border-t border-ferrari-elevated">
+              <div className="flex items-center justify-between mb-4">
+                <label className="text-[11px] font-semibold tracking-[1.1px] uppercase text-white">
+                  Products <span className="text-ferrari-red">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={addProduct}
+                  className="text-[12px] font-bold tracking-[1.4px] uppercase text-ferrari-red hover:text-white transition-colors"
+                >
+                  + Add Product
+                </button>
+              </div>
 
-          {/* Products */}
-          <div className="pt-3 border-t border-apple-divider-soft">
-            <div className="flex items-center justify-between mb-3">
-              <label className="text-[14px] font-semibold tracking-[-0.224px] text-apple-ink">
-                Products <span className="text-apple-blue">*</span>
-              </label>
+              <div className="space-y-3">
+                {form.products.map((product, index) => (
+                  <div
+                    key={index}
+                    className="p-4 bg-ferrari-elevated/40 border border-ferrari-elevated"
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body">
+                        Product 0{index + 1}
+                      </span>
+                      {form.products.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeProduct(index)}
+                          className="text-[11px] font-bold tracking-[1.1px] uppercase text-ferrari-red hover:underline"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <input
+                        type="text"
+                        value={product.product_name}
+                        onChange={(e) => updateProduct(index, 'product_name', e.target.value)}
+                        className="ferrari-input-dark"
+                        placeholder="Product name"
+                      />
+                      <input
+                        type="text"
+                        value={product.quantity}
+                        onChange={(e) => updateProduct(index, 'quantity', e.target.value)}
+                        className="ferrari-input-dark"
+                        placeholder="Quantity"
+                      />
+                      <input
+                        type="text"
+                        value={product.matched_with}
+                        onChange={(e) => updateProduct(index, 'matched_with', e.target.value)}
+                        className="ferrari-input-dark"
+                        placeholder="Matched with"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Submit */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-ferrari-elevated">
               <button
                 type="button"
-                onClick={addProduct}
-                className="text-[14px] text-apple-blue hover:underline"
+                onClick={handleSubmit}
+                disabled={loading}
+                className="ferrari-btn-primary flex-1"
               >
-                + Add product
+                {loading ? 'Submitting...' : 'Submit Request'}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/samples')}
+                className="ferrari-btn-outline-dark"
+              >
+                Cancel
               </button>
             </div>
-
-            <div className="space-y-3">
-              {form.products.map((product, index) => (
-                <div
-                  key={index}
-                  className="p-4 bg-apple-parchment rounded-md border border-apple-hairline"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[12px] font-semibold text-apple-ink-48">
-                      Product {index + 1}
-                    </span>
-                    {form.products.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeProduct(index)}
-                        className="text-[12px] text-apple-blue hover:underline"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input
-                      type="text"
-                      value={product.product_name}
-                      onChange={(e) => updateProduct(index, 'product_name', e.target.value)}
-                      className="apple-input"
-                      placeholder="Product name"
-                    />
-                    <input
-                      type="text"
-                      value={product.quantity}
-                      onChange={(e) => updateProduct(index, 'quantity', e.target.value)}
-                      className="apple-input"
-                      placeholder="Quantity"
-                    />
-                    <input
-                      type="text"
-                      value={product.matched_with}
-                      onChange={(e) => updateProduct(index, 'matched_with', e.target.value)}
-                      className="apple-input"
-                      placeholder="Matched with"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Submit */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-apple-divider-soft">
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={loading}
-              className="apple-btn-primary flex-1"
-            >
-              {loading ? 'Submitting...' : 'Submit request'}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/samples')}
-              className="apple-btn-pearl"
-            >
-              Cancel
-            </button>
           </div>
         </div>
       </div>

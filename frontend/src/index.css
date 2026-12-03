@@ -6,44 +6,47 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "ss03";
   }
 
   body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
-    background-color: #f5f5f7;
-    color: #1d1d1f;
-    line-height: 1.44;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background-color: #181818;
+    color: #ffffff;
+    line-height: 1.5;
     font-weight: 400;
   }
 }
 
 @layer components {
-  .apple-input {
-    @apply w-full bg-white text-apple-ink placeholder:text-apple-ink-48 border border-apple-hairline rounded-sm px-3.5 py-3 text-[15px] font-normal transition-colors focus:outline-none focus:border-apple-focus focus:ring-2 focus:ring-apple-focus/25;
+  .ferrari-input-dark {
+    @apply w-full bg-ferrari-canvas text-white placeholder:text-ferrari-muted-soft border border-ferrari-elevated rounded-[4px] px-4 h-12 text-[14px] font-normal transition-colors focus:outline-none focus:border-white;
   }
 
-  .apple-input-compact {
-    @apply bg-white text-apple-ink placeholder:text-apple-ink-48 border border-apple-hairline rounded-sm px-3 py-2 text-[14px] font-normal transition-colors focus:outline-none focus:border-apple-focus focus:ring-2 focus:ring-apple-focus/25;
+  .ferrari-input-light {
+    @apply w-full bg-white text-ferrari-canvas placeholder:text-ferrari-muted border border-ferrari-light-hairline rounded-[4px] px-4 h-12 text-[14px] font-normal transition-colors focus:outline-none focus:border-ferrari-canvas;
   }
 
-  .apple-btn-primary {
-    @apply inline-flex items-center justify-center bg-apple-blue text-white font-normal rounded-full px-[22px] py-[11px] text-[15px] leading-none transition-transform active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-focus focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100;
+  .ferrari-input-light-compact {
+    @apply bg-white text-ferrari-canvas placeholder:text-ferrari-muted border border-ferrari-light-hairline rounded-[4px] px-3 py-2 text-[13px] font-normal transition-colors focus:outline-none focus:border-ferrari-canvas;
   }
 
-  .apple-btn-secondary-pill {
-    @apply inline-flex items-center justify-center bg-white text-apple-blue border border-apple-blue font-normal rounded-full px-[22px] py-[10px] text-[15px] leading-none transition-transform active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-apple-focus focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed;
+  .ferrari-btn-primary {
+    @apply inline-flex items-center justify-center bg-ferrari-red hover:bg-ferrari-red-hover active:bg-ferrari-red-active text-white font-bold text-[14px] leading-none tracking-[1.4px] uppercase rounded-none px-8 h-12 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ferrari-yellow focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
-  .apple-btn-pearl {
-    @apply inline-flex items-center justify-center bg-apple-pearl text-apple-ink-80 border-[3px] border-apple-divider-soft font-normal rounded-md px-3.5 py-2 text-[14px] leading-tight transition-transform active:scale-95 disabled:opacity-40;
+  .ferrari-btn-primary-sm {
+    @apply inline-flex items-center justify-center bg-ferrari-red hover:bg-ferrari-red-hover active:bg-ferrari-red-active text-white font-bold text-[12px] leading-none tracking-[1.4px] uppercase rounded-none px-5 h-9 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ferrari-yellow focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
-  .apple-btn-dark {
-    @apply inline-flex items-center justify-center bg-apple-ink text-white font-normal rounded-sm px-[15px] py-2 text-[14px] leading-tight transition-transform active:scale-95 disabled:opacity-40;
+  .ferrari-btn-outline-dark {
+    @apply inline-flex items-center justify-center bg-transparent hover:bg-white/10 text-white font-bold text-[14px] leading-none tracking-[1.4px] uppercase border border-white rounded-none px-[31px] h-12 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ferrari-yellow focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
-  .apple-utility-card {
-    @apply bg-white border border-apple-hairline rounded-lg;
+  .ferrari-btn-outline-light {
+    @apply inline-flex items-center justify-center bg-transparent hover:bg-ferrari-light-soft text-ferrari-canvas font-bold text-[14px] leading-none tracking-[1.4px] uppercase border border-ferrari-canvas rounded-none px-[31px] h-12 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ferrari-yellow focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .ferrari-badge-pill {
+    @apply inline-flex items-center bg-ferrari-elevated text-white font-semibold text-[11px] leading-[1.4] tracking-[1.1px] uppercase rounded-full px-3 py-1;
   }
 }

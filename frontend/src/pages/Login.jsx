@@ -36,94 +36,105 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-apple-parchment flex flex-col">
-      {/* Global Nav Bar */}
-      <header className="bg-black text-white h-[44px] w-full">
-        <div className="max-w-[1024px] mx-auto px-4 sm:px-6 h-full flex items-center justify-between">
-          <div className="inline-flex items-center gap-2 text-[12px] tracking-[-0.12px] text-white">
-            <BrandMark className="w-[18px] h-[18px]" />
-            <span className="font-semibold">Surface Paints</span>
+    <div className="min-h-screen bg-ferrari-canvas text-white flex flex-col">
+      {/* Top Nav on Dark */}
+      <header className="h-16 border-b border-ferrari-elevated">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 h-full flex items-center justify-between">
+          <div className="inline-flex items-center gap-3">
+            <BrandMark className="w-8 h-8" />
+            <span className="text-[13px] font-semibold tracking-[0.65px] uppercase text-white">
+              Surface Paints
+            </span>
           </div>
-          <span className="text-[12px] tracking-[-0.12px] text-white/70">
-            Powder Coating
+          <span className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body">
+            Powder Coating Operations
           </span>
         </div>
       </header>
 
-      {/* Sign In Card */}
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-[440px] apple-utility-card p-7 sm:p-9">
-          <div className="mb-7">
-            <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.374px] text-apple-ink">
-              Sign in.
+      {/* Atmospheric Dark Access Panel */}
+      <main
+        className="flex-1 flex items-center justify-center px-4 py-12"
+        style={{ background: 'linear-gradient(180deg, #242424 0%, #181818 55%)' }}
+      >
+        <div className="w-full max-w-[460px] bg-ferrari-canvas border border-ferrari-elevated">
+          {/* Rosso Corsa top precision accent bar */}
+          <div className="h-[3px] bg-ferrari-red w-full" />
+
+          <div className="p-8 sm:p-10">
+            <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-3">
+              Team Access
+            </p>
+            <h1 className="text-[36px] font-medium leading-[1.15] tracking-[-0.36px] text-white">
+              Sign in
             </h1>
-            <p className="text-[17px] leading-[1.44] tracking-[-0.374px] text-apple-ink-48 mt-2">
-              Manage powder coating samples and orders.
+            <p className="text-[14px] text-ferrari-body mt-2 mb-8">
+              Enter your credentials to access sample telemetry and orders.
+            </p>
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-6 px-4 py-3 border border-ferrari-warning bg-ferrari-red/10 text-white text-[13px]"
+              >
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleLogin} className="space-y-5">
+              <div>
+                <label
+                  htmlFor="login-username"
+                  className="block text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body mb-2"
+                >
+                  Username
+                </label>
+                <input
+                  id="login-username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="ferrari-input-dark"
+                  placeholder="Enter username"
+                  autoComplete="username"
+                  required
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="login-password"
+                  className="block text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body mb-2"
+                >
+                  Password
+                </label>
+                <input
+                  id="login-password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="ferrari-input-dark"
+                  placeholder="Enter password"
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="ferrari-btn-primary w-full"
+                >
+                  {loading ? 'Authenticating...' : 'Enter Workspace'}
+                </button>
+              </div>
+            </form>
+
+            <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-muted mt-8">
+              Surface Paints Pvt. Ltd. · 2026
             </p>
           </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="mb-5 px-4 py-3 rounded-sm border border-[#e00b41]/30 bg-[#fff5f5] text-[#c13515] text-[14px] tracking-[-0.224px]"
-            >
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label
-                htmlFor="login-username"
-                className="block text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-1.5"
-              >
-                Username
-              </label>
-              <input
-                id="login-username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="apple-input"
-                placeholder="Username"
-                autoComplete="username"
-                required
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="login-password"
-                className="block text-[14px] font-semibold tracking-[-0.224px] text-apple-ink mb-1.5"
-              >
-                Password
-              </label>
-              <input
-                id="login-password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="apple-input"
-                placeholder="Password"
-                autoComplete="current-password"
-                required
-              />
-            </div>
-
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="apple-btn-primary w-full py-3"
-              >
-                {loading ? 'Signing in...' : 'Sign in'}
-              </button>
-            </div>
-          </form>
-
-          <p className="text-center text-[12px] tracking-[-0.12px] text-apple-ink-48 mt-7">
-            Surface Paints Pvt. Ltd. · 2026
-          </p>
         </div>
       </main>
     </div>

@@ -1,8 +1,13 @@
-export function BrandMark({ className = 'w-5 h-5' }) {
+export function BrandMark({ className = 'w-7 h-7' }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.8" />
-      <circle cx="12" cy="12" r="3.5" fill="#0066cc" />
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <rect width="32" height="32" fill="#da291c" />
+      <path
+        d="M9 7.5H23V17C23 21.5 16 25 16 25C16 25 9 21.5 9 17V7.5Z"
+        stroke="#ffffff"
+        strokeWidth="1.9"
+      />
+      <path d="M13 13H19M13 17H17" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="square" />
     </svg>
   )
 }
