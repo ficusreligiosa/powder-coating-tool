@@ -122,28 +122,24 @@ export default function Dashboard() {
       to: '/samples/add',
       Icon: PlusCircleIcon,
       roles: ['data_entry', 'admin', 'salesperson'],
-      desc: 'Log a new powder coating sample request.',
     },
     {
       label: 'Samples',
       to: '/samples',
       Icon: FlaskIcon,
       roles: ['data_entry', 'calculation', 'admin', 'salesperson'],
-      desc: 'Review sample history across stations and durations.',
     },
     {
       label: 'Orders',
       to: '/orders',
       Icon: PackageIcon,
       roles: ['calculation', 'admin'],
-      desc: 'Confirm conversions and record order kg quantities.',
     },
     {
       label: 'Admin',
       to: '/admin',
       Icon: SlidersIcon,
       roles: ['admin'],
-      desc: 'Manage users, parties, cities, and CSV imports.',
     },
   ].filter((a) => a.roles.includes(user.role))
 
@@ -152,25 +148,18 @@ export default function Dashboard() {
 
   return (
     <Layout fullBleed>
-      {/* Band 1: Dark Cinema Hero + Spec / Race Position Telemetry */}
+      {/* Band 1: Minimal Dark Hero + 3-Column Metrics */}
       <section
-        className="text-white py-16 sm:py-24 border-b border-ferrari-elevated"
+        className="text-white py-8 sm:py-14 border-b border-ferrari-elevated"
         style={{ background: 'linear-gradient(180deg, #2a2a2a 0%, #181818 65%)' }}
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="max-w-3xl">
-            <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-4">
-              Live Telemetry · Surface Paints
-            </p>
-            <h1 className="text-[40px] sm:text-[56px] font-medium leading-[1.1] tracking-[-1.12px] text-white">
+          <div>
+            <h1 className="text-[32px] sm:text-[48px] font-medium leading-[1.1] tracking-[-0.02em] text-white">
               Welcome back, {user.full_name?.split(' ')[0] || user.username}
             </h1>
-            <p className="text-[16px] font-medium leading-[1.4] tracking-[0.08px] text-ferrari-body mt-4 max-w-xl">
-              Track sample dispatches, completion queues, and party order conversion across every
-              territory.
-            </p>
 
-            <div className="flex flex-wrap items-center gap-4 mt-8">
+            <div className="flex flex-wrap items-center gap-3 mt-6">
               {canAdd && (
                 <Link to="/samples/add" className="ferrari-btn-primary">
                   New Sample Request
@@ -182,77 +171,55 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Spec & Race-Position Telemetry Strip */}
-          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-ferrari-elevated mt-16 pt-6 gap-8 md:gap-0">
-            <div className="md:pr-8 md:border-r md:border-ferrari-elevated py-4">
-              <p className="text-[56px] sm:text-[72px] font-bold leading-none tracking-[-1.6px] text-ferrari-red tabular-nums">
+          {/* 3-in-a-row Telemetry Strip (mobile & desktop) */}
+          <div className="grid grid-cols-3 divide-x divide-ferrari-elevated border-t border-ferrari-elevated mt-8 sm:mt-12 pt-5 sm:pt-6">
+            <div className="pr-3 sm:pr-8">
+              <p className="text-[30px] sm:text-[56px] lg:text-[68px] font-bold leading-none tracking-[-0.03em] text-ferrari-red tabular-nums">
                 {statsLoading ? '—' : pendingCount}
               </p>
-              <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-white mt-4">
-                Pending Samples
+              <p className="text-[10px] sm:text-[11px] font-semibold tracking-[0.9px] sm:tracking-[1.1px] uppercase text-ferrari-body mt-2.5 sm:mt-3">
+                Pending
               </p>
-              <p className="text-[13px] text-ferrari-body mt-1">Awaiting completion</p>
             </div>
 
-            <div className="md:px-8 md:border-r md:border-ferrari-elevated py-4">
-              <p className="text-[56px] sm:text-[72px] font-bold leading-none tracking-[-1.6px] text-white tabular-nums">
+            <div className="px-3 sm:px-8">
+              <p className="text-[30px] sm:text-[56px] lg:text-[68px] font-bold leading-none tracking-[-0.03em] text-white tabular-nums">
                 {statsLoading ? '—' : ordersThisMonth}
               </p>
-              <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-white mt-4">
-                Orders Received
+              <p className="text-[10px] sm:text-[11px] font-semibold tracking-[0.9px] sm:tracking-[1.1px] uppercase text-ferrari-body mt-2.5 sm:mt-3">
+                Orders
               </p>
-              <p className="text-[13px] text-ferrari-body mt-1">Last 30 days</p>
             </div>
 
-            <div className="md:pl-8 py-4">
-              <p className="text-[56px] sm:text-[72px] font-bold leading-none tracking-[-1.6px] text-white tabular-nums">
+            <div className="pl-3 sm:pl-8">
+              <p className="text-[30px] sm:text-[56px] lg:text-[68px] font-bold leading-none tracking-[-0.03em] text-white tabular-nums">
                 {statsLoading ? '—' : conversionRate !== null ? `${conversionRate}%` : '—'}
               </p>
-              <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-white mt-4">
-                Conversion Rate
+              <p className="text-[10px] sm:text-[11px] font-semibold tracking-[0.9px] sm:tracking-[1.1px] uppercase text-ferrari-body mt-2.5 sm:mt-3">
+                Conversion
               </p>
-              <p className="text-[13px] text-ferrari-body mt-1">Last 30 days</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Band 2: Dark Elevated Workspace Modules (#303030 driver-card style) */}
-      <section className="bg-ferrari-canvas py-16 sm:py-20">
+      {/* Band 2: Compact Workspace Modules */}
+      <section className="bg-ferrari-canvas py-8 sm:py-12">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-2">
-                Departments
-              </p>
-              <h2 className="text-[32px] sm:text-[36px] font-medium leading-[1.2] tracking-[-0.36px] text-white">
-                Workspace Modules
-              </h2>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {actions.map(({ label, to, Icon, desc }, idx) => (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {actions.map(({ label, to, Icon }) => (
               <Link
                 key={label}
                 to={to}
-                className="bg-ferrari-elevated border border-ferrari-elevated hover:border-white p-6 flex flex-col justify-between gap-8 transition-colors group"
+                className="bg-ferrari-elevated border border-ferrari-elevated hover:border-white p-4 sm:p-5 flex items-center justify-between gap-3 transition-colors group"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-body">
-                      0{idx + 1}
-                    </span>
-                    <Icon className="w-5 h-5 text-white" />
-                  </div>
-                  <h3 className="text-[18px] font-bold leading-[1.2] text-white">{label}</h3>
-                  <p className="text-[14px] leading-[1.5] text-ferrari-body mt-2">{desc}</p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <Icon className="w-5 h-5 text-white shrink-0" />
+                  <span className="text-[14px] sm:text-[16px] font-semibold text-white truncate">
+                    {label}
+                  </span>
                 </div>
-
-                <div className="flex items-center gap-2 text-[12px] font-bold tracking-[1.4px] uppercase text-white group-hover:text-ferrari-red transition-colors">
-                  <span>Open</span>
-                  <ArrowRightIcon className="w-4 h-4" />
-                </div>
+                <ArrowRightIcon className="w-4 h-4 text-ferrari-body group-hover:text-ferrari-red shrink-0 transition-colors" />
               </Link>
             ))}
           </div>
@@ -261,17 +228,12 @@ export default function Dashboard() {
 
       {/* Band 3: White Editorial Light Band — Pending Queue (Data Entry / Admin) */}
       {(user.role === 'data_entry' || user.role === 'admin') && (
-        <section className="bg-white text-ferrari-canvas py-16 sm:py-24">
+        <section className="bg-white text-ferrari-canvas py-10 sm:py-16">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-ferrari-light-hairline mb-8">
-              <div>
-                <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-2">
-                  Dispatch Queue
-                </p>
-                <h2 className="text-[32px] sm:text-[36px] font-medium leading-[1.2] tracking-[-0.36px] text-ferrari-canvas">
-                  Pending Samples
-                </h2>
-              </div>
+            <div className="flex items-center justify-between gap-4 pb-5 border-b border-ferrari-light-hairline mb-6">
+              <h2 className="text-[24px] sm:text-[32px] font-medium leading-[1.2] tracking-[-0.02em] text-ferrari-canvas">
+                Pending Samples
+              </h2>
               <span className="ferrari-badge-pill">
                 {pendingSamples.length} {pendingSamples.length === 1 ? 'Sample' : 'Samples'}
               </span>
@@ -285,11 +247,8 @@ export default function Dashboard() {
             )}
 
             {pendingSamples.length === 0 ? (
-              <div className="border border-ferrari-light-hairline bg-ferrari-light-soft p-12 text-center">
-                <p className="text-[18px] font-bold text-ferrari-canvas">Queue Clear</p>
-                <p className="text-[14px] text-ferrari-muted mt-1">
-                  All submitted sample requests have been completed.
-                </p>
+              <div className="border border-ferrari-light-hairline bg-ferrari-light-soft p-8 text-center">
+                <p className="text-[15px] font-semibold text-ferrari-canvas">No pending samples</p>
               </div>
             ) : (
               <div className="divide-y divide-ferrari-light-hairline border-t border-b border-ferrari-light-hairline">

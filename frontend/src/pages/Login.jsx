@@ -63,15 +63,9 @@ export default function Login() {
           <div className="h-[3px] bg-ferrari-red w-full" />
 
           <div className="p-8 sm:p-10">
-            <p className="text-[11px] font-semibold tracking-[1.1px] uppercase text-ferrari-red mb-3">
-              Team Access
-            </p>
-            <h1 className="text-[36px] font-medium leading-[1.15] tracking-[-0.36px] text-white">
+            <h1 className="text-[32px] font-medium leading-[1.15] tracking-[-0.36px] text-white mb-6">
               Sign in
             </h1>
-            <p className="text-[14px] text-ferrari-body mt-2 mb-8">
-              Enter your credentials to access sample telemetry and orders.
-            </p>
 
             {error && (
               <div
