@@ -9,6 +9,7 @@ import {
   UploadIcon,
   CheckIcon,
 } from '../components/Icons'
+import PasswordInput from '../components/PasswordInput'
 
 export default function Admin() {
   const token = localStorage.getItem('token')
@@ -294,9 +295,7 @@ export default function Admin() {
                   value={newUser.username}
                   onChange={(e) => setNewUser((u) => ({ ...u, username: e.target.value }))}
                 />
-                <input
-                  className="ferrari-input-dark"
-                  type="password"
+                <PasswordInput
                   placeholder="Password *"
                   value={newUser.password}
                   onChange={(e) => setNewUser((u) => ({ ...u, password: e.target.value }))}

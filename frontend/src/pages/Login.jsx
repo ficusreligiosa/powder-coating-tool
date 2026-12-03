@@ -3,6 +3,7 @@ import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 import { API } from '../config'
 import { BrandMark } from '../components/Icons'
+import PasswordInput from '../components/PasswordInput'
 
 export default function Login() {
   const [username, setUsername] = useState('')
@@ -108,12 +109,10 @@ export default function Login() {
                 >
                   Password
                 </label>
-                <input
+                <PasswordInput
                   id="login-password"
-                  type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="ferrari-input-dark"
                   placeholder="Enter password"
                   autoComplete="current-password"
                   required
