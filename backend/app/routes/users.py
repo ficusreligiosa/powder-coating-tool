@@ -13,7 +13,7 @@ users_bp = Blueprint('users', __name__)
 def get_users():
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin dekh sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can view users'}), 403
 
     users = User.query.order_by(User.full_name).all()
     return jsonify([u.to_dict() for u in users]), 200
@@ -24,26 +24,26 @@ def get_users():
 def add_user():
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin user add kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can add users'}), 403
 
     data = request.get_json()
 
     if not data.get('username'):
-        return jsonify({'message': 'Username chahiye'}), 400
+        return jsonify({'message': 'Username is required'}), 400
     if not data.get('password'):
-        return jsonify({'message': 'Password chahiye'}), 400
+        return jsonify({'message': 'Password is required'}), 400
     if not data.get('full_name'):
-        return jsonify({'message': 'Full name chahiye'}), 400
+        return jsonify({'message': 'Full name is required'}), 400
     if not data.get('role'):
-        return jsonify({'message': 'Role chahiye'}), 400
+        return jsonify({'message': 'Role is required'}), 400
 
     valid_roles = ['data_entry', 'calculation', 'admin', 'salesperson']
     if data['role'] not in valid_roles:
-        return jsonify({'message': f'Role valid nahi hai. Valid roles: {valid_roles}'}), 400
+        return jsonify({'message': f'Invalid role. Valid roles: {valid_roles}'}), 400
 
     existing = User.query.filter_by(username=data['username']).first()
     if existing:
-        return jsonify({'message': 'Yeh username already exist karta hai'}), 409
+        return jsonify({'message': 'Username already exists'}), 409
 
     salesperson_id = None
 
@@ -83,7 +83,7 @@ def add_user():
 def update_user(user_id):
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin update kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can update users'}), 403
 
     user = User.query.get_or_404(user_id)
     data = request.get_json()
@@ -100,7 +100,7 @@ def update_user(user_id):
     if data.get('role'):
         valid_roles = ['data_entry', 'calculation', 'admin', 'salesperson']
         if data['role'] not in valid_roles:
-            return jsonify({'message': 'Role valid nahi hai'}), 400
+            return jsonify({'message': 'Invalid role'}), 400
         user.role = data['role']
     if 'is_active' in data:
         user.is_active = data['is_active']
@@ -119,12 +119,12 @@ def update_user(user_id):
 def delete_user(user_id):
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin delete kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can delete users'}), 403
 
     user = User.query.get_or_404(user_id)
 
     if str(user.id) == str(claims.get('sub')):
-        return jsonify({'message': 'Aap khud ko delete nahi kar sakte'}), 400
+        return jsonify({'message': 'You cannot delete your own account'}), 400
 
     user.is_active = False
     if user.salesperson_id:
@@ -133,7 +133,7 @@ def delete_user(user_id):
             sp.is_active = False
 
     db.session.commit()
-    return jsonify({'message': 'User inactive ho gaya'}), 200
+    return jsonify({'message': 'User deactivated'}), 200
 
 
 @users_bp.route('/change-password', methods=['PUT'])
@@ -145,8 +145,8 @@ def change_password():
     data = request.get_json()
 
     if not data.get('new_password'):
-        return jsonify({'message': 'Naya password chahiye'}), 400
+        return jsonify({'message': 'New password is required'}), 400
 
     user.password_hash = generate_password_hash(data['new_password'])
     db.session.commit()
-    return jsonify({'message': 'Password change ho gaya'}), 200
+    return jsonify({'message': 'Password updated'}), 200

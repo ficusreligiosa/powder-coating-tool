@@ -15,7 +15,7 @@ def update_order(sample_product_id):
     user_id = get_jwt_identity()
 
     if claims['role'] not in ['calculation', 'admin']:
-        return jsonify({'message': 'Access nahi hai'}), 403
+        return jsonify({'message': 'Access denied'}), 403
 
     sample_product = SampleProduct.query.get_or_404(sample_product_id)
     data = request.get_json()
@@ -48,7 +48,7 @@ def update_order(sample_product_id):
 def get_analytics():
     claims = get_jwt()
     if claims['role'] not in ['calculation', 'admin']:
-        return jsonify({'message': 'Access nahi hai'}), 403
+        return jsonify({'message': 'Access denied'}), 403
 
     duration = request.args.get('duration', 3)
     party_id = request.args.get('party_id', None)

@@ -31,17 +31,17 @@ def search_salespersons():
 def add_salesperson():
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin salesperson add kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can add salespersons'}), 403
 
     data = request.get_json()
     if not data.get('name'):
-        return jsonify({'message': 'Salesperson name chahiye'}), 400
+        return jsonify({'message': 'Salesperson name is required'}), 400
 
     existing = SalesPerson.query.filter_by(
         name=data['name'].upper().strip()
     ).first()
     if existing:
-        return jsonify({'message': 'Yeh salesperson already exist karta hai'}), 409
+        return jsonify({'message': 'Salesperson already exists'}), 409
 
     salesperson = SalesPerson(
         name=data['name'].upper().strip(),
@@ -57,7 +57,7 @@ def add_salesperson():
 def update_salesperson(salesperson_id):
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin update kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can update salespersons'}), 403
 
     salesperson = SalesPerson.query.get_or_404(salesperson_id)
     data = request.get_json()
@@ -78,10 +78,10 @@ def update_salesperson(salesperson_id):
 def delete_salesperson(salesperson_id):
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin delete kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can delete salespersons'}), 403
 
     salesperson = SalesPerson.query.get_or_404(salesperson_id)
     # Hard delete nahi, sirf inactive karo
     salesperson.is_active = False
     db.session.commit()
-    return jsonify({'message': 'Salesperson inactive ho gaya'}), 200
+    return jsonify({'message': 'Salesperson deactivated'}), 200

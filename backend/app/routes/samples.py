@@ -131,7 +131,7 @@ def get_samples():
 def get_pending():
     claims = get_jwt()
     if claims['role'] not in ['data_entry', 'admin']:
-        return jsonify({'message': 'Access nahi hai'}), 403
+        return jsonify({'message': 'Access denied'}), 403
 
     samples = Sample.query.options(
         joinedload(Sample.salesperson),
@@ -160,7 +160,7 @@ def get_pending():
 def mark_complete(sample_id):
     claims = get_jwt()
     if claims['role'] not in ['data_entry', 'admin']:
-        return jsonify({'message': 'Access nahi hai'}), 403
+        return jsonify({'message': 'Access denied'}), 403
 
     sample = Sample.query.get_or_404(sample_id)
     data = request.get_json()
@@ -208,24 +208,24 @@ def add_sample():
     user_id = get_jwt_identity()
 
     if claims['role'] not in ['data_entry', 'admin', 'salesperson']:
-        return jsonify({'message': 'Access nahi hai'}), 403
+        return jsonify({'message': 'Access denied'}), 403
 
     data = request.get_json()
 
     if claims['role'] == 'salesperson':
         sp_id = claims.get('salesperson_id')
         if not sp_id:
-            return jsonify({'message': 'Salesperson account properly linked nahi hai, admin se contact karo'}), 400
+            return jsonify({'message': 'Salesperson account is not properly linked, please contact an administrator'}), 400
         data['sales_person_id'] = sp_id
     elif not data.get('sales_person_id'):
-        return jsonify({'message': 'Sales person select karo'}), 400
+        return jsonify({'message': 'Please select a salesperson'}), 400
 
     if not data.get('products') or len(data['products']) == 0:
-        return jsonify({'message': 'Kam se kam ek product chahiye'}), 400
+        return jsonify({'message': 'At least one product is required'}), 400
 
     salesperson = SalesPerson.query.get(data['sales_person_id'])
     if not salesperson:
-        return jsonify({'message': 'Salesperson exist nahi karta'}), 404
+        return jsonify({'message': 'Salesperson does not exist'}), 404
 
     party_id = None
     party_name_direct = None
@@ -235,7 +235,7 @@ def add_sample():
     elif data.get('party_name_direct'):
         party_name_direct = data['party_name_direct'].strip()
     else:
-        return jsonify({'message': 'Party select karo ya party name daalo'}), 400
+        return jsonify({'message': 'Please select a party or enter a party name'}), 400
 
     city_id = None
     if data.get('city_id'):
@@ -256,7 +256,7 @@ def add_sample():
 
     for p in data['products']:
         if not p.get('product_name') or not p.get('quantity'):
-            return jsonify({'message': 'Product name aur quantity dono chahiye'}), 400
+            return jsonify({'message': 'Product name and quantity are both required'}), 400
 
         product = SampleProduct(
             sample_id=sample.id,
@@ -275,9 +275,9 @@ def add_sample():
 def delete_sample(sample_id):
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin delete kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can delete samples'}), 403
 
     sample = Sample.query.get_or_404(sample_id)
     db.session.delete(sample)
     db.session.commit()
-    return jsonify({'message': 'Sample delete ho gaya'}), 200
+    return jsonify({'message': 'Sample deleted'}), 200

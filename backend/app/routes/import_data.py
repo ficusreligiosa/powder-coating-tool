@@ -412,7 +412,7 @@ def import_tally():
             date_range = line_stripped.split(',')[0].strip().strip('"')
 
     if not party_name:
-        return jsonify({'message': 'Party name nahi mila CSV mein'}), 400
+        return jsonify({'message': 'Party name not found in CSV'}), 400
 
     # Date range parse karo
     start_date = None
@@ -429,8 +429,8 @@ def import_tally():
     party = find_party_by_name(party_name)
     if not party:
         return jsonify({
-            'message': f'Party "{party_name}" DB mein nahi mili',
-            'hint': 'Party name spelling ya punctuation check karo'
+            'message': f'Party "{party_name}" not found in database',
+            'hint': 'Check the party name spelling or punctuation'
         }), 404
 
     # Grand Total qty nikalo
@@ -462,10 +462,10 @@ def import_tally():
 
     if not samples:
         return jsonify({
-            'message': f'Party "{party.party_name}" ke koi samples nahi mile',
+            'message': f'No samples found for party "{party.party_name}"',
             'party_found': party.party_name,
             'date_range': date_range,
-            'hint': 'Samples import kiye hain is party ke? Date range check karo.'
+            'hint': 'Have samples been imported for this party? Check the date range.'
         }), 404
 
     # Sample qty calculate karo

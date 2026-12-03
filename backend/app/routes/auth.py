@@ -11,15 +11,15 @@ def login():
     data = request.get_json()
     
     if not data or not data.get('username') or not data.get('password'):
-        return jsonify({'message': 'Username aur password dono chahiye'}), 400
+        return jsonify({'message': 'Username and password are required'}), 400
     
     user = User.query.filter_by(username=data['username']).first()
     
     if not user or not check_password_hash(user.password_hash, data['password']):
-        return jsonify({'message': 'Username ya password galat hai'}), 401
+        return jsonify({'message': 'Invalid username or password'}), 401
     
     if not user.is_active:
-        return jsonify({'message': 'Account inactive hai, admin se contact karo'}), 403
+        return jsonify({'message': 'Account is inactive, please contact an administrator'}), 403
     
     access_token = create_access_token(
         identity=str(user.id),

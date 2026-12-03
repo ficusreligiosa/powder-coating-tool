@@ -225,7 +225,7 @@ def add_or_get_city():
     state = data.get('state', '').strip()
 
     if not name:
-        return jsonify({'message': 'City name chahiye'}), 400
+        return jsonify({'message': 'City name is required'}), 400
 
     existing = City.query.filter_by(name=name).first()
     if existing:
@@ -247,15 +247,15 @@ def add_or_get_city():
 def add_city():
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin city add kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can add cities'}), 403
 
     data = request.get_json()
     if not data.get('name'):
-        return jsonify({'message': 'City name chahiye'}), 400
+        return jsonify({'message': 'City name is required'}), 400
 
     existing = City.query.filter_by(name=data['name'].upper().strip()).first()
     if existing:
-        return jsonify({'message': 'Yeh city already exist karti hai'}), 409
+        return jsonify({'message': 'City already exists'}), 409
 
     city = City(
         name=data['name'].upper().strip(),
@@ -272,7 +272,7 @@ def add_city():
 def update_city(city_id):
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin city update kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can update cities'}), 403
 
     city = City.query.get_or_404(city_id)
     data = request.get_json()
@@ -293,9 +293,9 @@ def update_city(city_id):
 def delete_city(city_id):
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin city delete kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can delete cities'}), 403
 
     city = City.query.get_or_404(city_id)
     db.session.delete(city)
     db.session.commit()
-    return jsonify({'message': 'City delete ho gayi'}), 200
+    return jsonify({'message': 'City deleted'}), 200

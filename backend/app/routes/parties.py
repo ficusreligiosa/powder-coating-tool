@@ -38,11 +38,11 @@ def search_parties():
 def add_party():
     claims = get_jwt()
     if claims['role'] not in ['admin', 'salesperson', 'data_entry']:
-         return jsonify({'message': 'Access nahi hai'}), 403
+         return jsonify({'message': 'Access denied'}), 403
 
     data = request.get_json()
     if not data.get('party_name'):
-        return jsonify({'message': 'Party name chahiye'}), 400
+        return jsonify({'message': 'Party name is required'}), 400
 
     party_code = generate_party_code()
 
@@ -62,7 +62,7 @@ def add_party():
 def update_party(party_id):
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin party update kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can update parties'}), 403
 
     party = Party.query.get_or_404(party_id)
     data = request.get_json()
@@ -83,9 +83,9 @@ def update_party(party_id):
 def delete_party(party_id):
     claims = get_jwt()
     if claims['role'] != 'admin':
-        return jsonify({'message': 'Sirf admin party delete kar sakta hai'}), 403
+        return jsonify({'message': 'Only administrators can delete parties'}), 403
 
     party = Party.query.get_or_404(party_id)
     db.session.delete(party)
     db.session.commit()
-    return jsonify({'message': 'Party delete ho gayi'}), 200
+    return jsonify({'message': 'Party deleted'}), 200
