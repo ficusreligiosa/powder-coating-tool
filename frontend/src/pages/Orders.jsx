@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import axios from 'axios'
 import Layout from '../components/Layout'
-
-const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000/api'
+import { API } from '../config'
 
 const SHUSHIL_ID = 2
 const MUKESH_ID = 3

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
+import { API } from '../config'
 
 export default function Login() {
   const [username, setUsername] = useState('')
@@ -9,12 +10,17 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
+  useEffect(() => {
+    // Pre-warm sleeping Render instance while user types credentials
+    axios.get(`${API}/auth/me`).catch(() => {})
+  }, [])
+
   const handleLogin = async (e) => {
     e.preventDefault()
     setLoading(true)
     setError('')
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000/api'}/auth/login`, {
+      const res = await axios.post(`${API}/auth/login`, {
         username,
         password
       })
